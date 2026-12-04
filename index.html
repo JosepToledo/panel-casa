@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Casa">
+<meta name="theme-color" content="#0a0a0c">
+<title>Casa · Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <section class="top">
+    <div class="clockbox">
+      <div class="clk">
+        <button id="clockbtn" aria-label="Abrir salvapantallas"><div id="time" class="num">--:--</div><div id="date"></div></button>
+        <div id="next"></div>
+        <div id="tchipbox"></div>
+      </div>
+      <section class="panel moon" id="moon" aria-label="Fase lunar"></section>
+    </div>
+    <section class="panel wx" aria-label="Tiempo">
+      <div class="now"><div class="nowl"><div id="nowicon"></div><div id="temp" class="num">--°</div><div id="nowdesc">Cargando el tiempo…</div></div><div class="nowtx" id="nowtx"></div></div>
+      <div class="hours" id="hours"></div>
+      <div class="days" id="days"></div>
+    </section>
+  </section>
+
+  <section class="panel cal" aria-label="Calendario de dos semanas">
+    <div class="rail">
+      <h2 id="weektitle">Calendario</h2>
+      <div class="src" id="calsrc"></div>
+      <div class="nav"><button class="btn" id="prevW" aria-label="Semana anterior">‹</button><button class="btn" id="nextW" aria-label="Semana siguiente">›</button></div>
+      <button class="btn" id="todayW">Hoy</button>
+      <button class="btn pri" id="addEv">Nuevo</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <nav class="quick" id="quick" aria-label="Accesos rápidos"></nav>
+</div>
+
+<div id="dimmer"></div>
+<div id="saver" role="button" aria-label="Salir del salvapantallas"><div id="sbox"><div id="stime" class="num"></div><div id="sdate"></div><div id="sinfo"></div></div></div>
+<div id="toast"></div>
+<input type="file" id="icsFile" accept=".ics,text/calendar" hidden>
+
+<dialog id="dDay">
+  <h3 id="dayHead">Día</h3>
+  <div class="dfest" id="dayFest" hidden></div>
+  <div class="dlist" id="dayList"></div>
+  <div class="acts"><button class="btn" id="dayClose">Cerrar</button><button class="btn pri" id="dayAdd">Añadir evento</button></div>
+</dialog>
+
+<dialog id="dInfo">
+  <h3 id="inT"></h3>
+  <div class="inwhen" id="inWhen"></div>
+  <div class="insub" id="inSub" hidden></div>
+  <dl class="inf" id="inDl"></dl>
+  <div class="inlinks" id="inLinks"></div>
+  <div class="acts"><button class="btn" id="inEdit">Editar</button><button class="btn pri" id="inClose">Cerrar</button></div>
+</dialog>
+
+<dialog id="dEv"><form method="dialog" id="fEv">
+  <h3 id="evHead">Nuevo evento</h3>
+  <div class="f"><label for="evT">Título</label><input id="evT" required autocomplete="off" placeholder="Ej. Dentista de Pablo"></div>
+  <div class="f2"><div class="f"><label for="evD">Día</label><input id="evD" type="date" required></div>
+  <div class="f"><label for="evH">Hora (vacía = todo el día)</label><input id="evH" type="time"></div></div>
+  <div class="f"><span class="lbl">Color</span><div class="colors" id="evC"></div></div>
+  <div class="evnote" id="evNote" hidden></div>
+  <div class="acts"><button type="button" class="btn del" id="evDel">Borrar</button><button type="button" class="btn" id="evCancel">Cancelar</button><button class="btn pri" id="evSave">Guardar</button></div>
+</form></dialog>
+
+<dialog id="dTimer">
+  <h3>Temporizador</h3>
+  <div id="tdisp" class="num">05:00</div>
+  <div class="presets" id="presets"></div>
+  <div class="acts"><button class="btn" id="tReset">Reiniciar</button><button class="btn" id="tClose">Cerrar</button><button class="btn pri" id="tGo">Empezar</button></div>
+</dialog>
+
+<dialog id="dSet"><form method="dialog" id="fSet">
+  <h3>Ajustes</h3>
+  <div class="f"><label for="sCity">Ciudad para el tiempo</label>
+    <div class="f2"><input id="sCity" autocomplete="off"><div style="display:flex;gap:8px"><button type="button" class="btn" id="sFind" style="flex:1">Buscar</button><button type="button" class="btn" id="sGeo" style="flex:1">Mi ubicación</button></div></div>
+    <span class="lbl" id="sCityOk"></span></div>
+  <div class="f2">
+    <div class="f"><label for="sIdle">Salvapantallas tras</label><select id="sIdle"><option value="0">Nunca</option><option value="1">1 min</option><option value="3">3 min</option><option value="5">5 min</option><option value="10">10 min</option><option value="20">20 min</option></select></div>
+    <div class="f"><label for="sNight">Modo noche (atenuado)</label><select id="sNight"><option value="">Desactivado</option><option value="22-7">22:00 – 7:00</option><option value="23-7">23:00 – 7:00</option><option value="0-6">0:00 – 6:00</option></select></div>
+  </div>
+  <hr>
+  <span class="lbl">Accesos rápidos (nombre y enlace)</span>
+  <div id="sLinks" style="margin-top:8px"></div>
+  <button type="button" class="btn" id="sAddLink">Añadir acceso</button>
+  <hr>
+  <span class="lbl">Calendario familiar de Google (Apps Script)</span>
+  <div class="f" style="margin-top:8px"><label for="sGUrl">URL de la aplicación web (acaba en /exec)</label><input id="sGUrl" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div>
+  <div class="f"><label for="sGKey">Clave</label><input id="sGKey" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="La CLAVE del script"></div>
+  <div class="acts" style="justify-content:flex-start;margin-top:0"><button type="button" class="btn" id="sGTest">Probar conexión</button><span class="lbl" id="sGOk" style="align-self:center"></span></div>
+  <p class="lbl" style="margin:8px 0 0">Si lo dejas vacío, los eventos se guardan solo en este iPad.</p>
+  <hr>
+  <span class="lbl">Eventos guardados solo en este iPad</span>
+  <div class="acts" style="justify-content:flex-start"><button type="button" class="btn" id="sIcs">Importar archivo .ics</button><button type="button" class="btn" id="sClear">Borrar todos los eventos</button></div>
+  <div class="acts"><button type="button" class="btn" id="sCancel">Cancelar</button><button class="btn pri">Guardar</button></div>
+</form></dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
