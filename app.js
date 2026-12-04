@@ -1,4 +1,4 @@
-{
+(function(){ // todo el código dentro de una función: Safari no resuelve bien las funciones declaradas dentro de un bloque { }
 /* ---------- utilidades ---------- */
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -571,7 +571,6 @@ function gDaily(){
 setInterval(gDaily,60000);
 $('#calsrc').onclick=()=>{if(!gOn())return;$('#calsrc').textContent='Actualizando…';wk=monday(new Date());renderCal();gLoad()};
 $('#calsrc').title='Toca para actualizar ahora';
-}
 
 /* ---------- app instalable: funciona sin conexión y se actualiza sola ---------- */
 let appV='';
@@ -588,3 +587,4 @@ async function appUpdate(){
 }
 setInterval(appUpdate,60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')appUpdate()});
+})();
