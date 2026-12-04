@@ -346,11 +346,12 @@ $('#icsFile').addEventListener('change',async e=>{
 /* ---------- reloj, próximo evento y salvapantallas ---------- */
 let last=Date.now(),saverOn=false,driftAt=0,lastDay='';
 const isNight=()=>{if(!cfg.night)return false;const[a,b]=cfg.night.split('-').map(Number),h=new Date().getHours();return a<b?h>=a&&h<b:h>=a||h<b};
-function nextEvent(){
+function nextEvents(){
   const k=ymd(new Date()),hm=hmNow(),lim=ymd(addD(new Date(),NEXT_DIAS));
   const src=gOn()?(G.home||G.events):events;
-  return src.filter(e=>e.d<=lim).filter(e=>e.d>k||(e.d===k&&(!e.time||e.time>=hm))).sort((a,b)=>(a.d+(a.time||'00:00')).localeCompare(b.d+(b.time||'00:00')))[0];
+  return src.filter(e=>e.d<=lim).filter(e=>e.d>k||(e.d===k&&(!e.time||e.time>=hm))).sort((a,b)=>(a.d+(a.time||'00:00')).localeCompare(b.d+(b.time||'00:00'))).slice(0,4);
 }
+const nextEvent=()=>nextEvents()[0];
 function whenTxt(n){
   const k=ymd(new Date());
   const day=n.d===k?'Hoy':n.d===ymd(addD(new Date(),1))?'Mañana':pdate(n.d).toLocaleDateString('es-ES',{weekday:'long',day:'numeric'});
@@ -430,10 +431,25 @@ function renderMoon(){
     '<div class="mnext">'+nx.map(e=>'<div title="'+PH[e.t]+' · '+e.d.toLocaleString('es-ES',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'" aria-label="'+PH[e.t]+', '+e.d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric'})+'">'+moonSvg(tAge(e.t))+dl(e.d)+'</div>').join('')+'</div>';
   alignMoon();
 }
-function renderNext(){
-  const n=nextEvent();
-  $('#next').innerHTML=n?'<div class="next" style="--c:'+COLORS[n.c|0]+'"><div class="lb">Próximo</div><div class="tt">'+esc(n.t)+'</div><div class="wh">'+esc(whenTxt(n))+'</div></div>':'<div class="next"><div class="lb">Próximo</div><div class="wh" style="color:var(--mute)">Nada previsto</div></div>';
+function shortWhen(n){
+  const k=ymd(new Date()),d=n.d===k?'Hoy':n.d===ymd(addD(new Date(),1))?'Mañana':pdate(n.d).toLocaleDateString('es-ES',{weekday:'short',day:'numeric'}).replace('.','');
+  return d.charAt(0).toUpperCase()+d.slice(1)+(n.time?' · '+n.time:'');
 }
+function renderNext(){
+  const list=nextEvents(),n=list[0];
+  if(!n){$('#next').innerHTML='<div class="next"><div class="lb">Próximo</div><div class="wh" style="color:var(--mute)">Nada previsto</div></div>';return}
+  $('#next').innerHTML='<div class="next" data-id="'+esc(n.id)+'" style="--c:'+COLORS[n.c|0]+'"><div class="lb">Próximo</div><div class="tt">'+esc(n.t)+'</div><div class="wh">'+esc(whenTxt(n))+'</div></div>'+
+    (list.length>1?'<div class="nmore">'+list.slice(1).map(e=>'<button data-id="'+esc(e.id)+'" style="--c:'+COLORS[e.c|0]+'"><span class="w">'+esc(shortWhen(e))+'</span><span class="t">'+esc(e.t)+'</span></button>').join('')+'</div>':'');
+  // quita los que no caben enteros
+  const box=$('#next'),more=box.querySelector('.nmore');
+  if(more){const bs=[...more.children];while(bs.length&&box.scrollHeight>box.clientHeight+1)bs.pop().remove();if(!more.children.length)more.remove()}
+}
+$('#next').addEventListener('click',e=>{
+  const b=e.target.closest('[data-id]');if(!b)return;
+  const ev=evList().find(x=>x.id===b.dataset.id)||(G.home||[]).find(x=>x.id===b.dataset.id);if(!ev)return;
+  if(ev.loc||ev.desc)openInfo(ev);else openEv(ev);
+});
+const roNext=new ResizeObserver(()=>renderNext());roNext.observe($('.clk'));
 function renderChip(){
   $('#tchipbox').innerHTML=T.end?'<button class="chip" id="tchip">⏱ '+fmt(T.end-Date.now())+'</button>':'';
 }
