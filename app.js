@@ -1,4 +1,16 @@
 (function(){ // todo el código dentro de una función: Safari no resuelve bien las funciones declaradas dentro de un bloque { }
+/* ---------- app en pantalla de inicio (iOS) ----------
+   Con la barra de estado transparente, iOS calcula la altura de la página sin esa barra
+   y deja una franja vacía abajo. Usamos la altura real de la pantalla. */
+function fitStandalone(){
+  if(!navigator.standalone)return;
+  const land=innerWidth>innerHeight,sw=Math.max(screen.width,screen.height),sh=Math.min(screen.width,screen.height);
+  const W=land?sw:sh,H=land?sh:sw;
+  // solo a pantalla completa (no en Split View)
+  document.documentElement.style.height=Math.abs(innerWidth-W)<4&&H>innerHeight?H+'px':'';
+}
+fitStandalone();addEventListener('resize',fitStandalone);addEventListener('orientationchange',()=>setTimeout(fitStandalone,300));
+
 /* ---------- utilidades ---------- */
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
