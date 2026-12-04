@@ -124,6 +124,29 @@ a.btn svg{width:18px;height:18px;flex:none}
 .inf dt{color:var(--mute);font-size:14px}
 .inf dd{margin:0;overflow-wrap:anywhere}
 .inlinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:6px}
+/* agenda en lista */
+#dAg{width:min(780px,96vw);height:min(88vh,920px);padding:0;overflow:hidden}
+#dAg[open]{display:flex;flex-direction:column}
+.aghead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:18px 20px 14px;border-bottom:1px solid var(--line)}
+.aghead h3{margin:0 auto 0 0}
+.agf{display:flex;gap:6px;flex-wrap:wrap}
+.agf button{border:1px solid var(--line);background:var(--panel2);border-radius:99px;min-height:38px;padding:0 14px;font-size:15px;color:var(--mute)}
+.agf button.on{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:500}
+.agbtns{display:flex;gap:8px}
+.agbody{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 20px 20px}
+.agday{position:sticky;top:0;z-index:1;background:var(--panel);padding:16px 0 8px;font:400 15px/1.2 Outfit,sans-serif;color:var(--mute);border-bottom:1px solid var(--line);margin-bottom:6px}
+.agday b{color:var(--ink);font-weight:500;font-size:17px}
+.agday.red b,.agday .fs{color:var(--red)}
+.agday .fs{margin-left:8px;font-size:14px}
+.agev{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:5.6em minmax(0,1fr) auto;column-gap:12px;align-items:baseline;width:100%;padding:9px 8px 9px 10px;border-left:3px solid var(--c);border-radius:4px;margin:4px 0}
+.agev:active{background:var(--panel2)}
+.agev time{color:var(--c);font-weight:500;font-size:15px;white-space:nowrap}
+.agev .at{font-size:17px;line-height:1.3;overflow-wrap:anywhere}
+.agev .ap{grid-column:2;font-size:14px;color:var(--mute);line-height:1.3;margin-top:2px;overflow-wrap:anywhere}
+.agev .tk{width:18px;height:18px;align-self:center;grid-row:1;grid-column:3}
+.agempty{color:var(--mute);padding:28px 0;text-align:center}
+.agmore{display:flex;justify-content:center;padding:18px 0 4px}
+@media (max-width:600px){.agev{grid-template-columns:4.6em minmax(0,1fr) auto}.aghead h3{flex-basis:100%}}
 .evnote{font-size:14px;color:var(--mute);background:var(--panel2);border-radius:12px;padding:10px 12px;margin-bottom:14px}
 .rail .nav{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .btn{min-height:44px;min-width:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-weight:500;font-size:15px}

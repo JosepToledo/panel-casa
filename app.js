@@ -591,6 +591,92 @@ $('#fSet').addEventListener('submit',()=>{
   G.err='';store('casa.cfg',cfg);renderQuick();if(moved)loadWeather();srcTxt();refreshEv();gLoad();toast('Ajustes guardados');
 });
 
+/* ---------- agenda en lista ---------- */
+const AG={from:'',to:'',list:[],filter:'all',busy:false,err:''};
+const AG_DIAS=30;
+const agKind=e=>/⚽/.test(e.t)?'sport':/🎭|🎵/.test(e.t)?'show':'other';
+async function agFetch(desde,hasta){
+  const dias=Math.round((pdate(hasta)-pdate(desde))/864e5);
+  if(gOn()){const j=await gFetch(cfg.gcal?.url||'',cfg.gcal?.key||'',{desde,dias});return (Array.isArray(j.eventos)?j.eventos:[]).map(clean).filter(e=>/^\d{4}-\d{2}-\d{2}$/.test(e.d))}
+  return events.filter(e=>e.d>=desde&&e.d<hasta);
+}
+async function agLoad(more){
+  if(AG.busy)return;AG.busy=true;AG.err='';
+  if(!more){AG.from=ymd(new Date());AG.to=AG.from;AG.list=[]}
+  const desde=AG.to,hasta=ymd(addD(pdate(desde),AG_DIAS));
+  agRender(true);
+  try{
+    const got=await agFetch(desde,hasta);
+    const seen=new Set(AG.list.map(e=>e.id+'|'+e.d));
+    got.forEach(e=>{if(!seen.has(e.id+'|'+e.d))AG.list.push(e)});
+    AG.to=hasta;
+  }catch(e){
+    AG.err='No se pudo cargar de Google: se muestra lo que ya hay en pantalla';
+    const seen=new Set(AG.list.map(e=>e.id+'|'+e.d));
+    evList().filter(e=>e.d>=desde&&e.d<hasta).forEach(e=>{if(!seen.has(e.id+'|'+e.d))AG.list.push(e)});
+    AG.to=hasta;
+  }
+  AG.busy=false;agRender();
+}
+function agItems(){
+  const k=ymd(new Date()),hm=hmNow();
+  return AG.list.filter(e=>e.d>k||(e.d===k&&(!e.time||e.time>=hm)))
+    .filter(e=>AG.filter==='all'||agKind(e)===AG.filter)
+    .sort((a,b)=>(a.d+(a.time||'00:00')).localeCompare(b.d+(b.time||'00:00')));
+}
+function agDayLabel(k){
+  const d=pdate(k),t=ymd(new Date()),m=ymd(addD(new Date(),1));
+  const long=d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+  if(k===t)return ['Hoy',long];if(k===m)return ['Mañana',long];
+  return [long.charAt(0).toUpperCase()+long.slice(1),''];
+}
+const agPlace=e=>e.loc||(evInfo(e).rows.find(r=>/^(pista|lugar|sitio)$/i.test(r[0]))||[])[1]||'';
+function agRender(loading){
+  const items=agItems();let h='',last='';
+  items.forEach(e=>{
+    if(e.d!==last){last=e.d;const [a,b]=agDayLabel(e.d),fe=fest(e.d),dow=pdate(e.d).getDay();
+      h+='<div class="agday'+(fe||dow===0?' red':'')+'"><b>'+esc(a)+'</b>'+(b?' · '+esc(b):'')+(fe?'<span class="fs">'+esc(fe)+'</span>':'')+'</div>'}
+    const pl=agPlace(e);
+    h+='<button class="agev" data-id="'+esc(e.id)+'" data-d="'+esc(e.d)+'" style="--c:'+COLORS[e.c|0]+'"><time>'+esc(e.time||'Todo el día')+'</time><span class="at">'+esc(e.t)+'</span>'+(evInfo(e).tickets.length?TK:'<span></span>')+(pl?'<span class="ap">'+esc(pl)+'</span>':'')+'</button>';
+  });
+  const fT=d=>pdate(d).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
+  if(!items.length&&!loading)h='<div class="agempty">'+(AG.filter==='all'?'No hay nada previsto':'No hay eventos de este tipo')+' hasta el '+esc(fT(ymd(addD(pdate(AG.to),-1))))+'.</div>';
+  if(AG.err)h='<div class="evnote" style="margin-top:14px">'+esc(AG.err)+'</div>'+h;
+  h+='<div class="agmore">'+(loading?'<span class="agempty" style="padding:0">Cargando…</span>':'<button type="button" class="btn" id="agMore">Ver más (hasta el '+esc(fT(ymd(addD(pdate(AG.to),AG_DIAS-1))))+')</button>')+'</div>';
+  $('#agBody').innerHTML=h;
+}
+function agText(){
+  const items=agItems();if(!items.length)return '';
+  const f=d=>{const s=pdate(d).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'');return s.charAt(0).toUpperCase()+s.slice(1)};
+  let out='',last='';
+  items.forEach(e=>{
+    if(e.d!==last){last=e.d;out+=(out?'\n':'')+f(e.d)+(fest(e.d)?' (festivo)':'')+'\n'}
+    const pl=agPlace(e);
+    out+='· '+(e.time||'Todo el día')+' '+e.t+(pl?' — '+pl:'')+'\n';
+  });
+  return out.trim();
+}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(_){}
+  try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;opacity:0;top:0';$('#dAg').appendChild(a);a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand('copy');a.remove();return ok}catch(_){return false}
+}
+$('#agendaW').onclick=()=>{$('#dAg').showModal();agLoad(false)};
+$('#agClose').onclick=()=>$('#dAg').close();
+$('#agF').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;AG.filter=b.dataset.f;$('#agF').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));agRender(AG.busy)};
+$('#agBody').addEventListener('click',e=>{
+  if(e.target.closest('#agMore')){agLoad(true);return}
+  const b=e.target.closest('.agev');if(!b)return;
+  const ev=AG.list.find(x=>x.id===b.dataset.id&&x.d===b.dataset.d);if(!ev)return;
+  if(ev.loc||ev.desc)openInfo(ev);else openEv(ev);
+});
+$('#agCopy').onclick=async()=>{
+  const b=$('#agCopy'),t=agText();
+  const msg=!t?'Nada que copiar':await copyText(t)?'✓ Copiada':'No se pudo copiar';
+  b.textContent=msg;clearTimeout(b._t);b._t=setTimeout(()=>b.textContent='Copiar como texto',2200);
+};
+// si se edita o borra algo desde la agenda, se vuelve a cargar
+$('#dEv').addEventListener('close',()=>{if($('#dAg').open)setTimeout(()=>agLoad(false),1500)});
+
 /* ---------- arranque ---------- */
 renderQuick();renderWeather();renderMoon();tick();
 roMoon.observe($('.wx'));roMoon.observe($('#hours'));roMoon.observe($('#moon'));

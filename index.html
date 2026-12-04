@@ -47,6 +47,7 @@ window.addEventListener('error',function(e){
       <h2 id="weektitle">Calendario</h2>
       <div class="src" id="calsrc"></div>
       <div class="nav"><button class="btn" id="prevW" aria-label="Semana anterior">‹</button><button class="btn" id="nextW" aria-label="Semana siguiente">›</button></div>
+      <button class="btn" id="agendaW">Agenda</button>
       <button class="btn" id="todayW">Hoy</button>
       <button class="btn pri" id="addEv">Nuevo</button>
     </div>
@@ -75,6 +76,17 @@ window.addEventListener('error',function(e){
   <dl class="inf" id="inDl"></dl>
   <div class="inlinks" id="inLinks"></div>
   <div class="acts"><button class="btn" id="inEdit">Editar</button><button class="btn pri" id="inClose">Cerrar</button></div>
+</dialog>
+
+<dialog id="dAg" aria-labelledby="agT">
+  <div class="aghead">
+    <h3 id="agT">Agenda</h3>
+    <div class="agf" id="agF" role="group" aria-label="Filtro">
+      <button type="button" data-f="all" class="on">Todo</button><button type="button" data-f="sport">⚽ Marc</button><button type="button" data-f="show">🎭 Espectáculos</button>
+    </div>
+    <div class="agbtns"><button type="button" class="btn" id="agCopy">Copiar como texto</button><button type="button" class="btn pri" id="agClose">Cerrar</button></div>
+  </div>
+  <div class="agbody" id="agBody"></div>
 </dialog>
 
 <dialog id="dEv"><form method="dialog" id="fEv">
