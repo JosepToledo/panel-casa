@@ -211,8 +211,17 @@ function renderCal(){
       (rest>0?'<div class="more">+'+rest+' más</div>':'')+'</button>';
   }
   $('#grid').innerHTML=h;
+  // si un día no cabe (p. ej. eventos en dos líneas), quita los últimos y pone «+N más»
+  $('#grid').querySelectorAll('.cell').forEach(c=>{
+    if(c.scrollHeight<=c.clientHeight+1)return;
+    const els=[...c.querySelectorAll('.el')];let more=c.querySelector('.more');
+    let n=more?parseInt(more.textContent.replace(/\D/g,''),10)||0:0;
+    if(!more){more=document.createElement('div');more.className='more';c.appendChild(more)}
+    while(els.length&&c.scrollHeight>c.clientHeight+1){els.pop().remove();n++;more.textContent='+'+n+' más'}
+  });
 }
-const roCal=new ResizeObserver(()=>renderCal());roCal.observe($('#grid'));
+const roCal=new ResizeObserver(()=>renderCal());
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>renderCal());roCal.observe($('#grid'));
 $('#prevW').onclick=()=>{wk=addD(wk,-7);renderCal();gNav()};
 $('#nextW').onclick=()=>{wk=addD(wk,7);renderCal();gNav()};
 $('#todayW').onclick=()=>{wk=monday(new Date());renderCal();gNav()};

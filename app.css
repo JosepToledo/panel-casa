@@ -143,6 +143,7 @@ a.btn svg{width:18px;height:18px;flex:none}
 .el::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--c);transform:translateY(-1px)}
 .el time{color:var(--mute);font-variant-numeric:tabular-nums;flex:none}
 .el span{overflow:hidden;text-overflow:ellipsis}
+.cell>*{flex:none}
 .more{font-size:12px;color:var(--acc);margin-top:auto}
 @container (max-width:1000px){.el{gap:4px;font-size:16px}.el time{font-size:14.5px}.el::before{display:none}.el{border-left:2px solid var(--c);padding-left:5px}}
 
@@ -186,6 +187,22 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:99px;font-weight:500;opacity:0;transition:.3s;z-index:60;pointer-events:none}
 #toast.on{opacity:1;transform:translateX(-50%)}
 
+/* iPads de 9,7"–10,2" en horizontal: la columna del calendario pasa a una barra encima
+   y en cada evento la hora va en pequeño encima del título, para que el nombre se lea entero */
+@media (max-width:1100px) and (orientation:landscape){
+  .cal{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px}
+  .rail{flex-direction:row;align-items:center;gap:10px;padding:0 4px}
+  .rail h2{white-space:nowrap;font-size:20px}
+  .src{margin:0 auto 0 4px}
+  .rail .nav{display:flex;gap:6px}
+  .rail .btn{min-height:38px;padding:0 12px}
+  .rail .nav .btn{min-width:44px}
+}
+@container (max-width:1000px){
+  .el{flex-wrap:wrap;row-gap:0;line-height:1.25;font-size:15px}
+  .el time{flex:0 0 100%;font-size:12.5px;line-height:1.15;margin-top:2px}
+  .el span{flex:1 1 100%}
+}
 @media (max-width:1100px){.q{padding:0 12px;gap:8px}.q .mono{display:none}.hours .h:nth-child(n+11){display:none}.hours{grid-template-columns:repeat(10,minmax(0,1fr))}}
 /* vertical o pantallas pequeñas: la página se desplaza */
 @media (orientation:portrait),(max-width:900px),(max-height:640px){
