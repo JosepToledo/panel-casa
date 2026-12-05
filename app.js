@@ -24,7 +24,8 @@ const load=(k,f)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??f}c
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2600)};
 const hmNow=()=>{const n=new Date();return pad(n.getHours())+':'+pad(n.getMinutes())};
-const COLORS=['#ff7a59','#5fb3ff','#b58cff','#ffcf70','#6fd6b0'];
+const COL_D=['#ff7a59','#5fb3ff','#b58cff','#ffcf70','#6fd6b0'],COL_L=['#e0582f','#2a80d4','#8656d4','#b8860b','#16946b']; // en claro, más oscuros para que se lean
+let COLORS=document.documentElement.classList.contains('light')?COL_L:COL_D;
 const DN=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
 const BCN={name:'Barcelona',lat:41.3874,lon:2.1686};
 
@@ -565,9 +566,20 @@ $('#quick').addEventListener('click',e=>{
 /* ---------- ajustes ---------- */
 let pending=null;
 function linkRow(l){return '<div class="lr" data-i="'+esc(l.i||'')+'"><input placeholder="Nombre" value="'+esc(l.n)+'"><input placeholder="https://…" value="'+esc(l.u)+'" inputmode="url" autocapitalize="off"><button type="button" aria-label="Quitar">×</button></div>'}
+/* tema */
+const mqLight=matchMedia('(prefers-color-scheme: light)');
+function applyTheme(t){
+  const light=t==='light'||(t==='auto'&&mqLight.matches);
+  document.documentElement.classList.toggle('light',light);
+  COLORS=light?COL_L:COL_D;
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=light?'#efede8':'#0a0a0c';
+  try{renderCal();renderNext();if($('#dDay').open)renderDay();if($('#dAg').open)agRender(AG.busy);if($('#dYear').open)yRender()}catch(_){}
+}
+const onSys=()=>{if(cfg.theme==='auto')applyTheme('auto')};
+if(mqLight.addEventListener)mqLight.addEventListener('change',onSys);else if(mqLight.addListener)mqLight.addListener(onSys);
 function openSet(){
   pending=null;$('#sCity').value=cfg.city.name;$('#sCityOk').textContent='';
-  $('#sIdle').value=String(cfg.idle);$('#sNight').value=cfg.night;
+  $('#sIdle').value=String(cfg.idle);$('#sNight').value=cfg.night;$('#sTheme').value=cfg.theme||'dark';
   $('#sGUrl').value=cfg.gcal?.url||'';$('#sGKey').value=cfg.gcal?.key||'';$('#sGOk').textContent='';
   $('#sLinks').innerHTML=cfg.links.map(linkRow).join('');
   $('#dSet').showModal();
@@ -595,10 +607,12 @@ $('#sGTest').onclick=async()=>{
   catch(e){$('#sGOk').textContent='✗ '+(e.message||'Error')}
 };
 $('#sClear').onclick=e=>{const b=e.target;if(b.dataset.sure){events=[];saveEv();b.textContent='Borrar todos los eventos';delete b.dataset.sure;toast('Eventos borrados')}else{b.dataset.sure=1;b.textContent='Toca otra vez para confirmar';setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent='Borrar todos los eventos'}},4000)}};
-$('#sCancel').onclick=()=>$('#dSet').close();
+$('#sCancel').onclick=()=>{$('#dSet').close();applyTheme(cfg.theme||'dark')};
+$('#sTheme').onchange=()=>applyTheme($('#sTheme').value); // vista previa al momento
+$('#dSet').addEventListener('cancel',()=>applyTheme(cfg.theme||'dark'));
 $('#fSet').addEventListener('submit',()=>{
   const moved=!!pending;if(pending)cfg.city=pending;
-  cfg.idle=+$('#sIdle').value;cfg.night=$('#sNight').value;
+  cfg.idle=+$('#sIdle').value;cfg.night=$('#sNight').value;cfg.theme=$('#sTheme').value;applyTheme(cfg.theme);
   cfg.links=[...$('#sLinks').querySelectorAll('.lr')].map(r=>{const i=r.querySelectorAll('input');return{n:i[0].value.trim(),u:i[1].value.trim(),i:r.dataset.i||''}}).filter(l=>l.n&&l.u&&l.u!=='https://');
   const gu=$('#sGUrl').value.trim(),gk=$('#sGKey').value.trim();
   cfg.gcal=gu&&gk&&/^https:\/\/script\.google(usercontent)?\.com\//.test(gu)?{url:gu,key:gk}:null;
@@ -760,7 +774,7 @@ $('#agCopy').onclick=async()=>{
 $('#dEv').addEventListener('close',()=>{if($('#dAg').open)setTimeout(()=>agLoad(false),1500)});
 
 /* ---------- arranque ---------- */
-renderQuick();renderWeather();renderMoon();tick();
+applyTheme(cfg.theme||'dark');renderQuick();renderWeather();renderMoon();tick();
 roMoon.observe($('.wx'));roMoon.observe($('#hours'));roMoon.observe($('#moon'));
 setInterval(tick,1000);
 loadWeather();setInterval(loadWeather,15*60000);
@@ -778,7 +792,7 @@ $('#calsrc').onclick=()=>{if(!gOn())return;$('#calsrc').textContent='Actualizand
 $('#calsrc').title='Toca para actualizar ahora';
 
 /* ---------- app instalable: funciona sin conexión y se actualiza sola ---------- */
-const APP_V='1.1.4'; // igual que version.json
+const APP_V='1.1.5'; // igual que version.json
 const verNow=()=>fetch('version.json',{cache:'no-store'}).then(r=>r.json()).then(j=>String(j.v||'')).catch(()=>'');
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 // al abrir, al volver a la app y cada 30 minutos: si hay versión nueva publicada, recarga

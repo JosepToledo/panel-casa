@@ -18,6 +18,8 @@ window.addEventListener('error',function(e){
   if(!d){d=document.createElement('div');d.id='bootErr';d.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99;background:#3a0f14;color:#ffd7d7;border:1px solid #ff5d6c;border-radius:12px;padding:12px 14px;font:14px/1.4 -apple-system,sans-serif;white-space:pre-wrap';(document.body||document.documentElement).appendChild(d)}
   d.textContent+=(d.textContent?'\n':'Error al arrancar (haz una captura y mándasela a Claude):\n')+e.message+(e.filename?' — '+e.filename.split('/').pop()+':'+e.lineno:'');
 });
+/* tema claro u oscuro, antes de pintar nada */
+(function(){try{var t=(JSON.parse(localStorage.getItem('casa.cfg')||'{}')||{}).theme||'dark';if(t==='light'||(t==='auto'&&matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.classList.add('light')}catch(e){}})();
 /* iPhone (o ?movil en la dirección): versión reducida, sin luna ni tiempo */
 (function(){try{var q=new URLSearchParams(location.search),m=q.has('movil')?q.get('movil')!=='0':Math.min(screen.width,screen.height)<600;if(m)document.documentElement.classList.add('phone')}catch(e){}})();
 </script>
@@ -123,6 +125,7 @@ window.addEventListener('error',function(e){
 
 <dialog id="dSet"><form method="dialog" id="fSet">
   <h3>Ajustes</h3>
+  <div class="f"><label for="sTheme">Tema</label><select id="sTheme"><option value="dark">Oscuro</option><option value="light">Claro</option><option value="auto">Automático (como el dispositivo)</option></select></div>
   <div class="f"><label for="sCity">Ciudad para el tiempo</label>
     <div class="f2"><input id="sCity" autocomplete="off"><div style="display:flex;gap:8px"><button type="button" class="btn" id="sFind" style="flex:1">Buscar</button><button type="button" class="btn" id="sGeo" style="flex:1">Mi ubicación</button></div></div>
     <span class="lbl" id="sCityOk"></span></div>
