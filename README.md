@@ -14,8 +14,8 @@ Los ajustes (incluida la conexión al calendario) se guardan solo en ese iPad, n
 
 ## Publicar cambios
 
-Cada día a las 6:00 la app comprueba `version.json`. Si el número ha cambiado, se recarga con la versión nueva.
-Al publicar un cambio, sube también el número de `version.json`.
+La app comprueba `version.json` al abrirse, al volver a ella y cada 30 minutos. Si el número no coincide con `APP_V` (al final de `app.js`), se recarga con la versión nueva.
+Al publicar un cambio, sube el número en `version.json` y en `APP_V`.
 
 ## Archivos
 

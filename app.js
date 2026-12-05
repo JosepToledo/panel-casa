@@ -775,18 +775,20 @@ $('#calsrc').onclick=()=>{if(!gOn())return;$('#calsrc').textContent='Actualizand
 $('#calsrc').title='Toca para actualizar ahora';
 
 /* ---------- app instalable: funciona sin conexión y se actualiza sola ---------- */
-let appV='';
+const APP_V='1.1.2'; // igual que version.json
 const verNow=()=>fetch('version.json',{cache:'no-store'}).then(r=>r.json()).then(j=>String(j.v||'')).catch(()=>'');
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-verNow().then(v=>appV=v);
-// cada día a las 6:00 (o al despertar el iPad después): si hay versión nueva publicada, recarga
-let verChecked=Date.now();
+// al abrir, al volver a la app y cada 30 minutos: si hay versión nueva publicada, recarga
+let verChecked=0;
 async function appUpdate(){
-  if(verChecked>=last6()||!navigator.onLine)return;
+  if(!navigator.onLine||Date.now()-verChecked<30*60000)return;
   verChecked=Date.now();
   const v=await verNow();
-  if(v&&appV&&v!==appV)location.reload();
+  if(!v||v===APP_V)return;
+  try{if(sessionStorage.getItem('casa.recarga')===v)return;sessionStorage.setItem('casa.recarga',v)}catch(_){}
+  location.reload();
 }
+appUpdate();
 setInterval(appUpdate,60000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')appUpdate()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-verChecked>2*60000){verChecked=0;appUpdate()}});
 })();

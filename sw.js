@@ -2,7 +2,7 @@
    Archivos propios: primero la red (para coger siempre la última versión) y, si falla, la copia guardada.
    Fuentes de Google: copia guardada y se refresca en segundo plano.
    El tiempo y el calendario no pasan por aquí (la app ya guarda su última copia). */
-const CACHE = 'panel-casa-v1';
+const CACHE = 'panel-casa-v2';
 const BASE = ['./', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon.svg', 'icons/favicon-32.png', 'icons/favicon-192.png'];
 
 self.addEventListener('install', e => {
@@ -18,7 +18,7 @@ self.addEventListener('fetch', e => {
   if (u.origin === location.origin) {
     if (u.pathname.endsWith('/version.json')) return; // siempre a la red
     e.respondWith(
-      fetch(req).then(r => {
+      (req.mode === 'navigate' ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req, { cache: 'no-cache' })).then(r => {
         if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
         return r;
       }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('index.html')))

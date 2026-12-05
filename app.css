@@ -162,7 +162,7 @@ a.btn svg{width:18px;height:18px;flex:none}
 #dAg[open]{display:flex;flex-direction:column}
 .aghead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:18px 20px 14px;border-bottom:1px solid var(--line)}
 .aghead h3{margin:0 auto 0 0}
-.agf{display:flex;gap:6px;flex-wrap:wrap}
+.agf{display:flex;gap:6px;flex-wrap:wrap;order:3;flex-basis:100%}
 .agf button{border:1px solid var(--line);background:var(--panel2);border-radius:99px;min-height:38px;padding:0 14px;font-size:15px;color:var(--mute)}
 .agf button.on{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:500}
 .agbtns{display:flex;gap:8px;margin-left:auto}
