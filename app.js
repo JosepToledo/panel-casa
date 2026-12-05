@@ -246,7 +246,10 @@ function renderCal(){
     while(els.length&&c.scrollHeight>c.clientHeight+1){els.pop().remove();n++;more.textContent='+'+n+' más'}
   });
 }
-const roCal=new ResizeObserver(()=>renderCal());
+// observa cambios de tamaño sin entrar en bucle: espera al siguiente fotograma y, en el iPhone (donde la altura
+// depende del contenido), solo reacciona a cambios de ancho
+function roSafe(fn,widthOnly){let w=-1,h=-1,raf=0;return new ResizeObserver(es=>{const r=es[0].contentRect,W=Math.round(r.width),H=Math.round(r.height);if(W===w&&(widthOnly||H===h))return;w=W;h=H;cancelAnimationFrame(raf);raf=requestAnimationFrame(fn)})}
+const roCal=roSafe(()=>renderCal(),PHONE);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>renderCal());roCal.observe($('#grid'));
 $('#prevW').onclick=()=>{wk=addD(wk,-7);renderCal();gNav()};
 $('#nextW').onclick=()=>{wk=addD(wk,7);renderCal();gNav()};
@@ -430,7 +433,7 @@ function alignMoon(){
   const md=Math.max(70,Math.min(top-90,m.clientWidth-28,170));
   m.style.setProperty('--md',md+'px');
 }
-const roMoon=new ResizeObserver(()=>alignMoon());
+const roMoon=roSafe(()=>alignMoon());
 function renderMoon(){
   const now=new Date(),ev=moonEvents();
   let i=ev.findIndex(e=>e.d>now);if(i<1)return;
@@ -464,7 +467,7 @@ $('#next').addEventListener('click',e=>{
   const ev=evList().find(x=>x.id===b.dataset.id)||(G.home||[]).find(x=>x.id===b.dataset.id);if(!ev)return;
   if(ev.loc||ev.desc||ev.fin)openInfo(ev);else openEv(ev);
 });
-const roNext=new ResizeObserver(()=>renderNext());roNext.observe($('.clk'));
+const roNext=roSafe(()=>renderNext(),PHONE);roNext.observe($('.clk'));
 function renderChip(){
   $('#tchipbox').innerHTML=T.end?'<button class="chip" id="tchip">⏱ '+fmt(T.end-Date.now())+'</button>':'';
 }
@@ -792,7 +795,7 @@ $('#calsrc').onclick=()=>{if(!gOn())return;$('#calsrc').textContent='Actualizand
 $('#calsrc').title='Toca para actualizar ahora';
 
 /* ---------- app instalable: funciona sin conexión y se actualiza sola ---------- */
-const APP_V='1.1.5'; // igual que version.json
+const APP_V='1.1.6'; // igual que version.json
 const verNow=()=>fetch('version.json',{cache:'no-store'}).then(r=>r.json()).then(j=>String(j.v||'')).catch(()=>'');
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 // al abrir, al volver a la app y cada 30 minutos: si hay versión nueva publicada, recarga
