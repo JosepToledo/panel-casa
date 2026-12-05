@@ -95,7 +95,7 @@ async function gFetch(url,key,w){
 // descripción de Google: puede venir con HTML si se editó en la web; la pasamos a texto
 const plain=h=>{h=String(h||'');if(!/[<&]/.test(h))return h;
   return new DOMParser().parseFromString(h.replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|li)>/gi,'\n'),'text/html').body.textContent.replace(/\n{3,}/g,'\n\n').trim()};
-const clean=e=>({id:String(e.id||''),t:String(e.t||''),d:String(e.d||'').slice(0,10),time:/^\d{2}:\d{2}$/.test(e.time||'')?e.time:'',c:Math.max(0,Math.min(4,e.c|0)),rec:!!e.rec,loc:String(e.loc||'').slice(0,300),desc:plain(e.desc).slice(0,2000),fin:/^\d{4}-\d{2}-\d{2}$/.test(String(e.fin||''))&&String(e.fin)>String(e.d||'').slice(0,10)?String(e.fin):'',g:1});
+const clean=e=>({id:String(e.id||''),t:String(e.t||''),d:String(e.d||'').slice(0,10),time:/^\d{2}:\d{2}$/.test(e.time||'')?e.time:'',c:Math.max(0,Math.min(4,e.c|0)),rec:!!e.rec,loc:String(e.loc||'').slice(0,300),desc:plain(e.desc).slice(0,2000),priv:!!e.priv,fin:/^\d{4}-\d{2}-\d{2}$/.test(String(e.fin||''))&&String(e.fin)>String(e.d||'').slice(0,10)?String(e.fin):'',g:1});
 async function gLoad(){
   if(!gOn()){srcTxt();return}
   if(G.busy)return;G.busy=true;
@@ -293,6 +293,7 @@ const ICL={map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
   web:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>'};
 let infoEv=null;
 function openInfo(ev){
+  if(ev&&ev.priv){toast('🎁 Es una sorpresa');return}
   infoEv=ev;const r=evInfo(ev);
   $('#inT').textContent=ev.t;
   $('#inWhen').textContent=ev.fin?spanTxt(ev,true):pdate(ev.d).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(ev.time?' · '+ev.time:'');
@@ -317,6 +318,7 @@ let editing=null,pickC=0;
 function paintColors(){$('#evC').innerHTML=COLORS.map((c,i)=>'<button type="button" style="--c:'+c+'" data-c="'+i+'" class="'+(i===pickC?'sel':'')+'" aria-label="Color '+(i+1)+'"></button>').join('')}
 $('#evC').onclick=e=>{const b=e.target.closest('[data-c]');if(b){pickC=+b.dataset.c;paintColors()}};
 function openEv(ev,day){
+  if(ev&&ev.priv){toast('🎁 Es una sorpresa');return}
   editing=ev||null;pickC=ev?ev.c|0:0;
   $('#evHead').textContent=ev?'Editar evento':'Nuevo evento';
   $('#evT').value=ev?ev.t:'';$('#evD').value=ev?ev.d:day;$('#evH').value=ev?ev.time:'';
@@ -623,9 +625,10 @@ $('#fSet').addEventListener('submit',()=>{
 });
 
 /* ---------- tipos de evento (por el título) ---------- */
-const KINDS=[{k:'marc',n:'⚽ Marc',c:'#5fd6a4'},{k:'eric',n:'⚽ Eric',c:'#ffc35a'},{k:'fcb',n:'🔵🔴 Barça',c:'#5b8cff'},{k:'show',n:'🎭 Espectáculos',c:'#c08bff'},{k:'trip',n:'✈️ Viajes',c:'#4fd1e0'},{k:'other',n:'Otros',c:'#9aa0ab'}];
+const KINDS=[{k:'surprise',n:'🎁 Sorpresas',c:'#ff7eb6'},{k:'marc',n:'⚽ Marc',c:'#5fd6a4'},{k:'eric',n:'⚽ Eric',c:'#ffc35a'},{k:'fcb',n:'🔵🔴 Barça',c:'#5b8cff'},{k:'show',n:'🎭 Espectáculos',c:'#c08bff'},{k:'trip',n:'✈️ Viajes',c:'#4fd1e0'},{k:'other',n:'Otros',c:'#9aa0ab'}];
 function kindOf(e){
   const t=e.t||'';
+  if(e.priv||/🎁/.test(t))return 'surprise';
   if(/\bEric\b/i.test(t))return 'eric';
   if(/⚽/.test(t)&&/\bMarc\b/i.test(t))return 'marc';
   if(/🔵🔴|\bBar[cç]a\b|FC Barcelona/i.test(t))return 'fcb';
@@ -795,7 +798,7 @@ $('#calsrc').onclick=()=>{if(!gOn())return;$('#calsrc').textContent='Actualizand
 $('#calsrc').title='Toca para actualizar ahora';
 
 /* ---------- app instalable: funciona sin conexión y se actualiza sola ---------- */
-const APP_V='1.1.6'; // igual que version.json
+const APP_V='1.1.7'; // igual que version.json
 const verNow=()=>fetch('version.json',{cache:'no-store'}).then(r=>r.json()).then(j=>String(j.v||'')).catch(()=>'');
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 // al abrir, al volver a la app y cada 30 minutos: si hay versión nueva publicada, recarga
