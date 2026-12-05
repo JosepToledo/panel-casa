@@ -35,6 +35,7 @@ const LINKS=[
   {n:'YouTube',u:'https://www.youtube.com',i:'play'},
   {n:'Tráfico',u:'https://www.google.com/maps/@?api=1&map_action=map&center=41.3874,2.1686&zoom=13&layer=traffic',i:'map'}
 ];
+const PHONE=document.documentElement.classList.contains('phone'); // iPhone: sin luna, sin tiempo, calendario en lista
 const cfg=Object.assign({v:3,city:BCN,idle:5,night:'23-7',links:LINKS},load('casa.cfg',{}));
 if(!(cfg.v>=2)){cfg.city=BCN} // la primera versión usaba Madrid por defecto
 if(!(cfg.v>=3)){cfg.v=3;cfg.links=LINKS;store('casa.cfg',cfg)} // nuevos accesos: Spotify, YouTube, Google Maps
@@ -143,6 +144,7 @@ const WDESC={0:'Despejado',1:'Casi despejado',2:'Parcialmente nuboso',3:'Nublado
 let wx=load('casa.wx',null);
 if(wx&&wx.place!==cfg.city.name)wx=null;
 async function loadWeather(){
+  if(PHONE)return;
   const {lat,lon}=cfg.city;
   const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+
     '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day'+
@@ -220,7 +222,7 @@ function renderCal(){
   const f=(d,o)=>d.toLocaleDateString('es-ES',o);
   $('#weektitle').textContent=f(wk,{day:'numeric',month:'short'})+' – '+f(end,{day:'numeric',month:'short'});
   const cell=$('#grid').clientHeight/2-8;
-  const fit=Math.max(1,Math.floor((cell-36)/26)); // líneas de evento que caben
+  const fit=PHONE?99:Math.max(1,Math.floor((cell-36)/26)); // líneas de evento que caben (en el iPhone, todas)
   let h='';
   for(let i=0;i<14;i++){
     const d=addD(wk,i),k=ymd(d),list=sortEv(evList().filter(e=>onDay(e,k)));
@@ -233,9 +235,10 @@ function renderCal(){
       (rest>0?'<div class="more">+'+rest+' más</div>':'')+'</button>';
   }
   $('#grid').innerHTML=h;
+  $('#grid').classList.toggle('allpast',ymd(end)<today); // en el iPhone, los días pasados se ocultan salvo si toda la quincena es pasada
   // si un día no cabe (p. ej. eventos en dos líneas), quita los últimos y pone «+N más»
   $('#grid').querySelectorAll('.cell').forEach(c=>{
-    if(c.scrollHeight<=c.clientHeight+1)return;
+    if(PHONE||c.scrollHeight<=c.clientHeight+1)return;
     const els=[...c.querySelectorAll('.el')];let more=c.querySelector('.more');
     let n=more?parseInt(more.textContent.replace(/\D/g,''),10)||0:0;
     if(!more){more=document.createElement('div');more.className='more';c.appendChild(more)}
@@ -470,10 +473,10 @@ function tick(){
   const ds=n.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
   $('#date').textContent=ds;
   if(lastDay!==ymd(n)){const first=!lastDay;lastDay=ymd(n);if(!first){wk=monday(n);renderWeather()}renderCal();renderNext()}
-  document.body.classList.toggle('night',isNight()&&!saverOn);
+  document.body.classList.toggle('night',isNight()&&!saverOn&&!PHONE);
   if(n.getSeconds()===0){renderNext();renderCal();renderMoon()}
   timerTick();
-  if(!saverOn&&cfg.idle>0&&Date.now()-last>cfg.idle*60000&&!document.querySelector('dialog[open]'))showSaver();
+  if(!PHONE&&!saverOn&&cfg.idle>0&&Date.now()-last>cfg.idle*60000&&!document.querySelector('dialog[open]'))showSaver();
   if(saverOn){
     $('#stime').textContent=hh+':'+mm;$('#sdate').textContent=ds;
     $('#saver').classList.toggle('night',isNight());
@@ -501,7 +504,7 @@ $('#tchipbox').onclick=()=>{paintTimer();$('#dTimer').showModal()};
 
 /* mantener la pantalla encendida (Safari 16.4+) */
 let lock=null;
-async function wake(){try{if('wakeLock' in navigator&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}}catch(e){}}
+async function wake(){if(PHONE)return;try{if('wakeLock' in navigator&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}}catch(e){}}
 addEventListener('pointerdown',wake,{passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wake();loadWeather();gDaily()}});
 
@@ -660,7 +663,7 @@ function yRender(){
   ySrc();
 }
 function yGo(Y){YV.y=Y;yUseCache();yRender();yLoad()}
-$('#yearW').onclick=()=>{$('#dYear').showModal();yGo(YV.y||yDefault())};
+$('#yearW').onclick=()=>{$('#dYear').showModal();yGo(YV.y||yDefault());if(PHONE){const m=$('#yGrid .ym.cur');if(m)m.scrollIntoView({block:'start'})}};
 $('#yClose').onclick=()=>$('#dYear').close();
 $('#yPrev').onclick=()=>yGo(YV.y-1);
 $('#yNext').onclick=()=>yGo(YV.y+1);
@@ -775,7 +778,7 @@ $('#calsrc').onclick=()=>{if(!gOn())return;$('#calsrc').textContent='Actualizand
 $('#calsrc').title='Toca para actualizar ahora';
 
 /* ---------- app instalable: funciona sin conexión y se actualiza sola ---------- */
-const APP_V='1.1.2'; // igual que version.json
+const APP_V='1.1.3'; // igual que version.json
 const verNow=()=>fetch('version.json',{cache:'no-store'}).then(r=>r.json()).then(j=>String(j.v||'')).catch(()=>'');
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 // al abrir, al volver a la app y cada 30 minutos: si hay versión nueva publicada, recarga
