@@ -314,10 +314,9 @@ html.phone body{overflow:auto}
 .phone .el{white-space:normal}.phone .el span{flex:1 1 auto;white-space:normal;overflow-wrap:anywhere}
 .phone .fe{font-size:13px}
 .phone .more{display:none}
-.phone .quick{flex-wrap:wrap;overflow:visible;gap:8px}
-.phone .q{flex:1 1 auto;min-width:max-content;min-height:50px;padding:0 12px;gap:8px}
-.phone .q.ico{flex:0 0 50px}
-.phone .q[data-a=saver],.phone .q[data-a=full]{display:none}
+.phone .quick{justify-content:flex-end;overflow:visible}
+.phone .quick>*:not([data-a=set]){display:none}
+.phone .q.ico{flex:0 0 46px;min-height:46px}
 .phone #dAg{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0}
 .phone .aghead{padding-top:max(14px,env(safe-area-inset-top))}
 .phone #dYear{padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom))}
