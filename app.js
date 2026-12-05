@@ -242,14 +242,15 @@ $('#grid').addEventListener('click',e=>{const c=e.target.closest('.cell');if(c)o
 
 /* vista de un día */
 let dayK='';
+const daySrc=()=>$('#dYear')&&$('#dYear').open?YV.list:evList();
 function openDay(k){dayK=k;renderDay();$('#dDay').showModal()}
 function renderDay(){
   $('#dayHead').textContent=pdate(dayK).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
   const fe=fest(dayK);$('#dayFest').hidden=!fe;$('#dayFest').textContent=fe?'Festivo: '+fe:'';
-  const list=sortEv(evList().filter(e=>e.d===dayK));
+  const list=sortEv(daySrc().filter(e=>e.d===dayK));
   $('#dayList').innerHTML=list.length?list.map(e=>'<button class="dev" style="--c:'+COLORS[e.c|0]+'" data-id="'+esc(e.id)+'"><time>'+esc(e.time||'Todo el día')+'</time><span>'+esc(e.t)+'</span>'+(evInfo(e).tickets.length?TK:'')+'</button>').join(''):'<div class="empty">Nada previsto este día.</div>';
 }
-$('#dayList').onclick=e=>{const b=e.target.closest('.dev');if(!b)return;$('#dDay').close();const ev=evList().find(x=>x.id===b.dataset.id);if(ev&&(ev.loc||ev.desc))openInfo(ev);else openEv(ev)};
+$('#dayList').onclick=e=>{const b=e.target.closest('.dev');if(!b)return;$('#dDay').close();const ev=daySrc().find(x=>x.id===b.dataset.id&&x.d===dayK);if(ev&&(ev.loc||ev.desc))openInfo(ev);else openEv(ev)};
 $('#dayAdd').onclick=()=>{$('#dDay').close();openEv(null,dayK)};
 $('#dayClose').onclick=()=>$('#dDay').close();
 
@@ -591,10 +592,74 @@ $('#fSet').addEventListener('submit',()=>{
   G.err='';store('casa.cfg',cfg);renderQuick();if(moved)loadWeather();srcTxt();refreshEv();gLoad();toast('Ajustes guardados');
 });
 
+/* ---------- tipos de evento (por el título) ---------- */
+const KINDS=[{k:'marc',n:'⚽ Marc',c:'#5fd6a4'},{k:'eric',n:'⚽ Eric',c:'#ffc35a'},{k:'fcb',n:'🔵🔴 Barça',c:'#5b8cff'},{k:'show',n:'🎭 Espectáculos',c:'#c08bff'},{k:'other',n:'Otros',c:'#9aa0ab'}];
+function kindOf(e){
+  const t=e.t||'';
+  if(/\bEric\b/i.test(t))return 'eric';
+  if(/⚽/.test(t)&&/\bMarc\b/i.test(t))return 'marc';
+  if(/🔵🔴|\bBar[cç]a\b|FC Barcelona/i.test(t))return 'fcb';
+  if(/🎭|🎵/.test(t))return 'show';
+  return 'other';
+}
+
+/* ---------- año completo ---------- */
+const YV={y:0,list:[],at:0,err:'',busy:false,hide:new Set(load('casa.yhide',[]))};
+const yDefault=()=>{const n=new Date();return n.getMonth()===11?n.getFullYear()+1:n.getFullYear()};
+function yUseCache(){const c=load('casa.year',null);if(c&&c.y===YV.y){YV.list=c.list||[];YV.at=c.at||0}else{YV.list=[];YV.at=0}}
+async function yLoad(){
+  if(YV.busy)return;YV.busy=true;YV.err='';
+  const Y=YV.y,end=new Date(Y+1,0,1),parts=[];
+  for(let a=new Date(Y,0,1);a<end;a=addD(a,61)){const b=addD(a,61);parts.push([ymd(a),ymd(b<end?b:end)])}
+  ySrc();
+  try{
+    const res=await Promise.all(parts.map(([a,b])=>agFetch(a,b)));
+    const seen=new Set(),out=[];
+    res.flat().forEach(e=>{const k=e.id+'|'+e.d;if(!seen.has(k)&&e.d.startsWith(Y+'-')){seen.add(k);out.push(e)}});
+    if(YV.y===Y){YV.list=out;YV.at=Date.now();store('casa.year',{y:Y,list:out,at:YV.at})}
+  }catch(e){if(YV.y===Y)YV.err='Sin conexión con Google'}
+  YV.busy=false;if(YV.y===Y)yRender();
+}
+function ySrc(){
+  const el=$('#ySrc'),t=YV.at?new Date(YV.at):null,hm=t?pad(t.getHours())+':'+pad(t.getMinutes()):'';
+  el.className='ysrc'+(YV.err?' err':'');
+  el.textContent=YV.busy?'Cargando…'+(hm?' (datos de las '+hm+')':''):YV.err?YV.err+(hm?' · datos de las '+hm:''):gOn()?'Google · '+hm:'Solo en este iPad';
+}
+function yRender(){
+  const Y=YV.y,today=ymd(new Date());
+  $('#yT').textContent=Y;
+  const by={},cnt={};
+  YV.list.forEach(e=>{const k=kindOf(e);cnt[k]=(cnt[k]||0)+1;if(YV.hide.has(k))return;(by[e.d]=by[e.d]||new Set()).add(k)});
+  const col={};KINDS.forEach(x=>col[x.k]=x.c);
+  let h='';
+  for(let m=0;m<12;m++){
+    const first=new Date(Y,m,1),off=(first.getDay()+6)%7,n=new Date(Y,m+1,0).getDate();
+    h+='<div class="ym'+(today.slice(0,7)===ymd(first).slice(0,7)?' cur':'')+'"><div class="ymt">'+esc(first.toLocaleDateString('es-ES',{month:'long'}))+'</div><div class="ywd">'+['L','M','X','J','V','S','D'].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="ydg">';
+    for(let i=0;i<off;i++)h+='<span></span>';
+    for(let d=1;d<=n;d++){
+      const k=ymd(new Date(Y,m,d)),fe=fest(k),dow=(off+d-1)%7,ks=by[k]?KINDS.map(x=>x.k).filter(x=>by[k].has(x)):[];
+      let st='';
+      if(ks.length){const p=100/ks.length;st=' style="--g:'+ks.map((x,i)=>col[x]+' '+(i*p).toFixed(2)+'% '+((i+1)*p).toFixed(2)+'%').join(',')+';--in:color-mix(in srgb,'+col[ks[0]]+' 22%,var(--panel2))"'}
+      h+='<button class="yd'+(dow===6?' sun':'')+(fe?' fest':'')+(k<today?' past':'')+(k===today?' today':'')+'" data-d="'+k+'" aria-label="'+esc(pdate(k).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}))+(fe?', festivo: '+esc(fe):'')+(ks.length?', '+esc(ks.map(x=>KINDS.find(z=>z.k===x).n).join(', ')):'')+'"><span class="yn'+(ks.length?' ev':'')+'"'+st+'>'+d+'</span></button>';
+    }
+    h+='</div></div>';
+  }
+  $('#yGrid').innerHTML=h;
+  $('#yLeg').innerHTML=KINDS.map(x=>'<button type="button" data-k="'+x.k+'" class="'+(YV.hide.has(x.k)?'off':'')+'" style="--c:'+x.c+'" aria-pressed="'+!YV.hide.has(x.k)+'"><i></i><span>'+esc(x.n)+'</span><b>'+(cnt[x.k]||0)+'</b></button>').join('')+'<span class="fl"><i></i>Festivo</span>';
+  ySrc();
+}
+function yGo(Y){YV.y=Y;yUseCache();yRender();yLoad()}
+$('#yearW').onclick=()=>{$('#dYear').showModal();yGo(YV.y||yDefault())};
+$('#yClose').onclick=()=>$('#dYear').close();
+$('#yPrev').onclick=()=>yGo(YV.y-1);
+$('#yNext').onclick=()=>yGo(YV.y+1);
+$('#yLeg').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;YV.hide.has(k)?YV.hide.delete(k):YV.hide.add(k);store('casa.yhide',[...YV.hide]);yRender()};
+$('#yGrid').addEventListener('click',e=>{const b=e.target.closest('.yd');if(b)openDay(b.dataset.d)});
+$('#dEv').addEventListener('close',()=>{if($('#dYear').open)setTimeout(yLoad,1500)});
+
 /* ---------- agenda en lista ---------- */
 const AG={from:'',to:'',list:[],filter:'all',busy:false,err:''};
 const AG_DIAS=30;
-const agKind=e=>/⚽/.test(e.t)?'sport':/🎭|🎵/.test(e.t)?'show':'other';
 async function agFetch(desde,hasta){
   const dias=Math.round((pdate(hasta)-pdate(desde))/864e5);
   if(gOn()){const j=await gFetch(cfg.gcal?.url||'',cfg.gcal?.key||'',{desde,dias});return (Array.isArray(j.eventos)?j.eventos:[]).map(clean).filter(e=>/^\d{4}-\d{2}-\d{2}$/.test(e.d))}
@@ -621,7 +686,7 @@ async function agLoad(more){
 function agItems(){
   const k=ymd(new Date()),hm=hmNow();
   return AG.list.filter(e=>e.d>k||(e.d===k&&(!e.time||e.time>=hm)))
-    .filter(e=>AG.filter==='all'||agKind(e)===AG.filter)
+    .filter(e=>AG.filter==='all'||kindOf(e)===AG.filter)
     .sort((a,b)=>(a.d+(a.time||'00:00')).localeCompare(b.d+(b.time||'00:00')));
 }
 function agDayLabel(k){
