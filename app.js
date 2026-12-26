@@ -495,8 +495,8 @@ function shortWhen(n){
 }
 function renderNext(){
   const list=nextEvents(),n=list[0];
-  if(!n){$('#next').innerHTML='<div class="next"><div class="lb">Pròxim</div><div class="wh" style="color:var(--mute)">Res previst</div></div>';return}
-  $('#next').innerHTML='<div class="next" data-id="'+esc(n.id)+'" style="--c:'+evC(n)+'"><div class="lb">Pròxim</div><div class="tt">'+esc(n.t)+'</div><div class="wh">'+esc(whenTxt(n))+'</div></div>'+
+  if(!n){$('#next').innerHTML='<div class="next"><div class="lb">Proper</div><div class="wh" style="color:var(--mute)">Res previst</div></div>';return}
+  $('#next').innerHTML='<div class="next" data-id="'+esc(n.id)+'" style="--c:'+evC(n)+'"><div class="lb">Proper</div><div class="tt">'+esc(n.t)+'</div><div class="wh">'+esc(whenTxt(n))+'</div></div>'+
     (list.length>1?'<div class="nmore">'+list.slice(1).map(e=>'<button data-id="'+esc(e.id)+'" style="--c:'+evC(e)+'"><span class="w">'+esc(shortWhen(e))+'</span><span class="t">'+esc(e.t)+'</span></button>').join('')+'</div>':'');
   // quita los que no caben enteros
   const box=$('#next'),more=box.querySelector('.nmore');
@@ -834,7 +834,7 @@ function bdRender(){
   }
   $('#bGrid').innerHTML=h;
   const sin=BD.list.filter(p=>!p.d).map(p=>p.n);
-  $('#bFoot').innerHTML=(up?'<span class="bnx">Pròxim: <b>'+esc(BD.list[up.bi].n)+'</b> · '+esc(up.d===today?'avui!':pdate(up.d).toLocaleDateString('ca-ES',{weekday:'long',day:'numeric',month:'long'})+(Math.round((pdate(up.d)-pdate(today))/864e5)===1?' (demà)':' (d\'aquí a '+Math.round((pdate(up.d)-pdate(today))/864e5)+' dies)'))+(up.age?' · en fa '+up.age:'')+'</span>':'')+
+  $('#bFoot').innerHTML=(up?'<span class="bnx">Proper: <b>'+esc(BD.list[up.bi].n)+'</b> · '+esc(up.d===today?'avui!':pdate(up.d).toLocaleDateString('ca-ES',{weekday:'long',day:'numeric',month:'long'})+(Math.round((pdate(up.d)-pdate(today))/864e5)===1?' (demà)':' (d\'aquí a '+Math.round((pdate(up.d)-pdate(today))/864e5)+' dies)'))+(up.age?' · en fa '+up.age:'')+'</span>':'')+
     (sin.length?'<span class="bsin">Sense data al full ('+sin.length+'): '+esc(sin.join(', '))+'</span>':'');
   const s=$('#bSrc'),t=BD.at?new Date(BD.at):null,hm=t?pad(t.getHours())+':'+pad(t.getMinutes()):'';
   s.className='ysrc'+(BD.err?' err':'');
@@ -866,7 +866,7 @@ $('#calsrc').onclick=()=>{if(!gOn())return;$('#calsrc').textContent='Actualitzan
 $('#calsrc').title='Toca per actualitzar ara';
 
 /* ---------- app instalable: funciona sin conexión y se actualiza sola ---------- */
-const APP_V='1.3.1'; // igual que version.json
+const APP_V='1.3.2'; // igual que version.json
 const verNow=()=>fetch('version.json',{cache:'no-store'}).then(r=>r.json()).then(j=>String(j.v||'')).catch(()=>'');
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 // al abrir, al volver a la app y cada 30 minutos: si hay versión nueva publicada, recarga
