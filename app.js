@@ -26,7 +26,7 @@ const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('on');cle
 const hmNow=()=>{const n=new Date();return pad(n.getHours())+':'+pad(n.getMinutes())};
 const COL_D=['#ff7a59','#5fb3ff','#b58cff','#ffcf70','#6fd6b0'],COL_L=['#e0582f','#2a80d4','#8656d4','#b8860b','#16946b']; // en claro, más oscuros para que se lean
 let COLORS=document.documentElement.classList.contains('light')?COL_L:COL_D;
-const DN=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const DN=['Dl','Dt','Dc','Dj','Dv','Ds','Dg'];
 const BCN={name:'Barcelona',lat:41.3874,lon:2.1686};
 
 /* ---------- datos ---------- */
@@ -34,30 +34,31 @@ const BCN={name:'Barcelona',lat:41.3874,lon:2.1686};
 const LINKS=[
   {n:'Música',u:'https://open.spotify.com',i:'music'},
   {n:'YouTube',u:'https://www.youtube.com',i:'play'},
-  {n:'Tráfico',u:'https://www.google.com/maps/@?api=1&map_action=map&center=41.3874,2.1686&zoom=13&layer=traffic',i:'map'}
+  {n:'Trànsit',u:'https://www.google.com/maps/@?api=1&map_action=map&center=41.3874,2.1686&zoom=13&layer=traffic',i:'map'}
 ];
 const PHONE=document.documentElement.classList.contains('phone'); // iPhone: sin luna, sin tiempo, calendario en lista
-const cfg=Object.assign({v:3,city:BCN,idle:5,night:'23-7',links:LINKS},load('casa.cfg',{}));
+const cfg=Object.assign({v:4,city:BCN,idle:5,night:'23-7',links:LINKS},load('casa.cfg',{}));
 if(!(cfg.v>=2)){cfg.city=BCN} // la primera versión usaba Madrid por defecto
 if(!(cfg.v>=3)){cfg.v=3;cfg.links=LINKS;store('casa.cfg',cfg)} // nuevos accesos: Spotify, YouTube, Google Maps
+if(!(cfg.v>=4)){cfg.v=4;(cfg.links||[]).forEach(l=>{if(l.n==='Tráfico')l.n='Trànsit'});if(cfg.city&&cfg.city.name==='Mi ubicación')cfg.city.name='La meva ubicació';store('casa.cfg',cfg)} // app en catalán
 let events=load('casa.events',null);
 if(!events){ // ejemplos de estas dos semanas (se pueden borrar)
   const m=monday(new Date()),d=i=>ymd(addD(m,i));
   events=[
-    {id:uid(),t:'Recogida basura orgánica',d:d(0),time:'21:00',c:4},
-    {id:uid(),t:'Natación',d:d(1),time:'17:30',c:1},
-    {id:uid(),t:'Reunión de padres',d:d(3),time:'18:00',c:0},
-    {id:uid(),t:'Natación',d:d(3),time:'17:30',c:1},
-    {id:uid(),t:'Pedido del súper',d:d(4),time:'10:00',c:3},
-    {id:uid(),t:'Cena con amigos',d:d(4),time:'21:00',c:2},
-    {id:uid(),t:'Mercado',d:d(5),time:'',c:4},
-    {id:uid(),t:'Comida en casa de la abuela',d:d(6),time:'14:00',c:0},
-    {id:uid(),t:'Natación',d:d(8),time:'17:30',c:1},
+    {id:uid(),t:'Recollida d\'escombraries orgànica',d:d(0),time:'21:00',c:4},
+    {id:uid(),t:'Natació',d:d(1),time:'17:30',c:1},
+    {id:uid(),t:'Reunió de pares',d:d(3),time:'18:00',c:0},
+    {id:uid(),t:'Natació',d:d(3),time:'17:30',c:1},
+    {id:uid(),t:'Comanda del súper',d:d(4),time:'10:00',c:3},
+    {id:uid(),t:'Sopar amb amics',d:d(4),time:'21:00',c:2},
+    {id:uid(),t:'Mercat',d:d(5),time:'',c:4},
+    {id:uid(),t:'Dinar a casa de l\'àvia',d:d(6),time:'14:00',c:0},
+    {id:uid(),t:'Natació',d:d(8),time:'17:30',c:1},
     {id:uid(),t:'Dentista',d:d(9),time:'10:00',c:0},
-    {id:uid(),t:'Natación',d:d(10),time:'17:30',c:1},
-    {id:uid(),t:'Revisión del coche',d:d(10),time:'09:00',c:3},
-    {id:uid(),t:'Cumpleaños de Lucía',d:d(12),time:'',c:2},
-    {id:uid(),t:'Merienda',d:d(12),time:'17:00',c:2}
+    {id:uid(),t:'Natació',d:d(10),time:'17:30',c:1},
+    {id:uid(),t:'Revisió del cotxe',d:d(10),time:'09:00',c:3},
+    {id:uid(),t:'Aniversari de la Lucía',d:d(12),time:'',c:2},
+    {id:uid(),t:'Berenar',d:d(12),time:'17:00',c:2}
   ];
   store('casa.events',events);
 }
@@ -72,10 +73,10 @@ const gOn=()=>!!(cfg.gcal&&cfg.gcal.url&&cfg.gcal.key);
 const evList=()=>(gOn()?G.events:events).concat(bdAround(wk.getFullYear()));
 function srcTxt(){
   const el=$('#calsrc');if(!el)return;
-  if(!gOn()){el.className='src';el.textContent='Solo en este iPad';return}
+  if(!gOn()){el.className='src';el.textContent='Només en aquest iPad';return}
   const t=G.at?new Date(G.at):null,hm=t?pad(t.getHours())+':'+pad(t.getMinutes()):'';
-  if(G.err){el.className='src err';el.textContent=G.err+(hm?' · datos de las '+hm:'')}
-  else{el.className='src ok';el.textContent=G.at?'Google · '+hm:'Conectando…'}
+  if(G.err){el.className='src err';el.textContent=G.err+(hm?' · dades de les '+hm:'')}
+  else{el.className='src ok';el.textContent=G.at?'Google · '+hm:'Connectant…'}
 }
 function gWindow(){
   const today=new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate());
@@ -89,7 +90,7 @@ async function gFetch(url,key,w){
   const r=await fetch(url+(url.includes('?')?'&':'?')+'clave='+encodeURIComponent(key)+'&desde='+w.desde+'&dias='+w.dias,{cache:'no-store'});
   if(!r.ok)throw new Error('HTTP '+r.status);
   const j=await r.json();
-  if(j.error)throw new Error(j.error==='clave'?'Clave incorrecta':j.error==='calendario'?'Calendario no encontrado':j.error);
+  if(j.error)throw new Error(j.error==='clave'?'Clau incorrecta':j.error==='calendario'?'No es troba el calendari':j.error);
   return j;
 }
 // descripción de Google: puede venir con HTML si se editó en la web; la pasamos a texto
@@ -107,16 +108,16 @@ async function gLoad(){
     // si la ventana cubre hoy y los próximos 30 días, es la lista que usa «Próximo»
     const t0=ymd(new Date());
     if(w.desde<=t0&&ymd(addD(pdate(w.desde),w.dias))>ymd(addD(new Date(),NEXT_DIAS))){G.home=G.events;G.homeAt=G.at;store('casa.ghome',G.home);store('casa.ghomeAt',G.homeAt)}
-  }catch(e){G.err=/Clave|Calendario/.test(e.message)?e.message:'Sin conexión con Google'}
+  }catch(e){G.err=/Clau|calendari/.test(e.message)?e.message:'Sense connexió amb Google'}
   G.busy=false;srcTxt();refreshEv();
 }
 async function gWrite(body){
   try{
     const r=await fetch(cfg.gcal.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({clave:cfg.gcal.key},body))});
     const j=await r.json();
-    if(j.error)throw new Error(j.error==='repetido'?'Los eventos repetidos se editan en Google Calendar':j.error==='varios_dias'?'Los eventos de varios días se editan en Google Calendar':j.error==='clave'?'Clave incorrecta':'No se pudo guardar en Google');
-    toast(body.accion==='borrar'?'Evento borrado en Google':'Guardado en Google Calendar');
-  }catch(e){toast(e.message&&!/fetch|JSON|Load failed/i.test(e.message)?e.message:'Sin conexión: no se guardó en Google')}
+    if(j.error)throw new Error(j.error==='repetido'?'Els esdeveniments que es repeteixen s\'editen a Google Calendar':j.error==='varios_dias'?'Els esdeveniments de diversos dies s\'editen a Google Calendar':j.error==='clave'?'Clau incorrecta':'No s\'ha pogut desar a Google');
+    toast(body.accion==='borrar'?'Esdeveniment esborrat a Google':'Desat a Google Calendar');
+  }catch(e){toast(e.message&&!/fetch|JSON|Load failed/i.test(e.message)?e.message:'Sense connexió: no s\'ha desat a Google')}
   gLoad();
 }
 let navT=null;const gNav=()=>{if(!gOn())return;clearTimeout(navT);navT=setTimeout(gLoad,400)};
@@ -134,9 +135,9 @@ function bdYear(Y){
     if(!p.d)return;
     const age=p.y?Y-p.y:null;if(age!==null&&age<1)return;
     const md=p.d==='02-29'&&!leap?'02-28':p.d;
-    const nac=p.y?'\nNacimiento: '+p.d.slice(3)+'/'+p.d.slice(0,2)+'/'+p.y:'';
+    const nac=p.y?'\nNaixement: '+p.d.slice(3)+'/'+p.d.slice(0,2)+'/'+p.y:'';
     v.push({id:'bd'+i+'-'+Y,t:'🎂 '+p.n+(age?' ('+age+')':''),d:Y+'-'+md,time:'',c:0,rec:true,bd:1,bi:i,age:age,loc:'',fin:'',priv:false,g:1,
-      desc:(age?'Cumple '+age+' años':'Cumpleaños')+(p.f?'\nFamilia: '+p.f:'')+nac});
+      desc:(age?'Fa '+age+' anys':'Aniversari')+(p.f?'\nFamília: '+p.f:'')+nac});
   });
   return (bdMemo[Y]={k:key,v}).v;
 }
@@ -148,13 +149,13 @@ async function bdLoad(){
     const u=cfg.gcal.url;
     const r=await fetch(u+(u.includes('?')?'&':'?')+'clave='+encodeURIComponent(cfg.gcal.key)+'&accion=cumples',{cache:'no-store'});
     const txt=await r.text();let j;
-    try{j=JSON.parse(txt)}catch(_){BD.err='El Apps Script dio un error (¿falta dar permiso a la hoja?)';throw 0}
-    if(!Array.isArray(j.cumples)){BD.err=j.error==='clave'?'Clave incorrecta':j.error?'Error al leer la hoja: '+String(j.detalle||j.error).slice(0,120):'viejo'}
+    try{j=JSON.parse(txt)}catch(_){BD.err='L\'Apps Script ha donat un error (falta donar permís al full?)';throw 0}
+    if(!Array.isArray(j.cumples)){BD.err=j.error==='clave'?'Clau incorrecta':j.error?'Error en llegir el full: '+String(j.detalle||j.error).slice(0,120):'viejo'}
     else{
       BD.list=j.cumples.map(p=>({n:String(p.n||'').slice(0,60),f:String(p.f||'').slice(0,60),d:/^\d{2}-\d{2}$/.test(p.d||'')?p.d:'',y:(p.y|0)>1880?p.y|0:0})).filter(p=>p.n);
       BD.at=Date.now();BD.err='';store('casa.cumples',BD.list);store('casa.cumplesAt',BD.at);
     }
-  }catch(e){if(e!==0)BD.err='Sin conexión con Google'}
+  }catch(e){if(e!==0)BD.err='Sense connexió amb Google'}
   BD.busy=false;
   refreshEv();if($('#dYear').open)yRender();if($('#dBd').open)bdRender();if($('#dAg').open)agRender(AG.busy);
 }
@@ -176,7 +177,7 @@ function wIcon(c,day=1){
   else g=CLH+'<g class="w"><line x1="18" y1="34" x2="16" y2="40"/><line x1="25" y1="34" x2="23" y2="40"/><line x1="32" y1="34" x2="30" y2="40"/></g>';
   return '<svg class="wi" viewBox="0 0 48 48" aria-hidden="true">'+g+'</svg>';
 }
-const WDESC={0:'Despejado',1:'Casi despejado',2:'Parcialmente nuboso',3:'Nublado',45:'Niebla',48:'Niebla helada',51:'Llovizna débil',53:'Llovizna',55:'Llovizna intensa',56:'Llovizna helada',57:'Llovizna helada',61:'Lluvia débil',63:'Lluvia',65:'Lluvia fuerte',66:'Lluvia helada',67:'Lluvia helada',71:'Nieve débil',73:'Nieve',75:'Nieve intensa',77:'Granizo fino',80:'Chubascos débiles',81:'Chubascos',82:'Chubascos fuertes',85:'Chubascos de nieve',86:'Nevadas fuertes',95:'Tormenta',96:'Tormenta con granizo',99:'Tormenta con granizo'};
+const WDESC={0:'Serè',1:'Gairebé serè',2:'Parcialment ennuvolat',3:'Ennuvolat',45:'Boira',48:'Boira gebradora',51:'Plugim feble',53:'Plugim',55:'Plugim intens',56:'Plugim gelat',57:'Plugim gelat',61:'Pluja feble',63:'Pluja',65:'Pluja forta',66:'Pluja gelada',67:'Pluja gelada',71:'Neu feble',73:'Neu',75:'Neu intensa',77:'Calabruix fi',80:'Ruixats febles',81:'Ruixats',82:'Ruixats forts',85:'Ruixats de neu',86:'Nevades fortes',95:'Tempesta',96:'Tempesta amb calamarsa',99:'Tempesta amb calamarsa'};
 
 /* ---------- tiempo (Open-Meteo, sin clave) ---------- */
 let wx=load('casa.wx',null);
@@ -197,17 +198,17 @@ async function loadWeather(){
 }
 function dayData(k){const d=wx?.data?.daily;if(!d)return null;const i=d.time.indexOf(k);return i<0?null:{c:d.weather_code[i],mx:d.temperature_2m_max[i],mn:d.temperature_2m_min[i],p:d.precipitation_probability_max[i],sr:d.sunrise[i],ss:d.sunset[i]}}
 function renderWeather(){
-  if(!wx?.data){$('#nowdesc').innerHTML='Sin datos del tiempo<small>Revisa la conexión o la ciudad en Ajustes</small>';$('#nowtx').innerHTML='';$('#hours').innerHTML='';$('#days').innerHTML='';return}
+  if(!wx?.data){$('#nowdesc').innerHTML='Sense dades del temps<small>Revisa la connexió o la ciutat a Configuració</small>';$('#nowtx').innerHTML='';$('#hours').innerHTML='';$('#days').innerHTML='';return}
   const c=wx.data.current,n=new Date(),dd=dayData(ymd(n))||{};
   $('#nowicon').innerHTML=wIcon(c.weather_code,c.is_day);
   $('#temp').textContent=Math.round(c.temperature_2m)+'°';
   const hm=s=>s?s.slice(11,16):'--';
   const upd=new Date(wx.at);
-  const sunTxt=dd.ss&&hmNow()<hm(dd.ss)?(hmNow()<hm(dd.sr)?['Amanecer',hm(dd.sr)]:['Atardecer',hm(dd.ss)]):['Amanecer',hm(dayData(ymd(addD(n,1)))?.sr)];
+  const sunTxt=dd.ss&&hmNow()<hm(dd.ss)?(hmNow()<hm(dd.sr)?['Sortida del sol',hm(dd.sr)]:['Posta de sol',hm(dd.ss)]):['Sortida del sol',hm(dayData(ymd(addD(n,1)))?.sr)];
   const st=(l,v)=>'<div class="st">'+l+'<b class="num">'+v+'</b></div>';
-  $('#nowdesc').innerHTML=esc(WDESC[c.weather_code]||'')+'<small>'+esc(wx.place)+' · '+(wx.offline?'sin conexión, ':'')+'act. '+pad(upd.getHours())+':'+pad(upd.getMinutes())+'</small>';
-  $('#nowtx').innerHTML='<div class="stats">'+st('Máx / Mín',Math.round(dd.mx)+'° / '+Math.round(dd.mn)+'°')+st('Sensación',Math.round(c.apparent_temperature)+'°')+st('Lluvia',(dd.p??0)+'%')+
-    st('Viento',Math.round(c.wind_speed_10m)+' km/h')+st('Humedad',c.relative_humidity_2m+'%')+st(sunTxt[0],esc(sunTxt[1]))+'</div>';
+  $('#nowdesc').innerHTML=esc(WDESC[c.weather_code]||'')+'<small>'+esc(wx.place)+' · '+(wx.offline?'sense connexió, ':'')+'act. '+pad(upd.getHours())+':'+pad(upd.getMinutes())+'</small>';
+  $('#nowtx').innerHTML='<div class="stats">'+st('Màx / Mín',Math.round(dd.mx)+'° / '+Math.round(dd.mn)+'°')+st('Sensació',Math.round(c.apparent_temperature)+'°')+st('Pluja',(dd.p??0)+'%')+
+    st('Vent',Math.round(c.wind_speed_10m)+' km/h')+st('Humitat',c.relative_humidity_2m+'%')+st(sunTxt[0],esc(sunTxt[1]))+'</div>';
   // próximas 12 horas
   const h=wx.data.hourly,key=ymd(n)+'T'+pad(n.getHours())+':00';
   let i=h.time.indexOf(key);if(i<0)i=0;
@@ -218,7 +219,7 @@ function renderWeather(){
   $('#hours').innerHTML=out;
   // próximos 6 días
   $('#days').innerHTML=[1,2,3,4,5,6].map(o=>{const d=addD(n,o),w=dayData(ymd(d));if(!w)return '';
-    const name=o===1?'Mañana':DN[(d.getDay()+6)%7]+' <span>'+d.getDate()+'</span>';
+    const name=o===1?'Demà':DN[(d.getDay()+6)%7]+' <span>'+d.getDate()+'</span>';
     const red=d.getDay()===0||fest(ymd(d));
     return '<div class="dcard'+(o===1?' tm':'')+'" title="'+esc(WDESC[w.c]||'')+'"><div class="dn'+(red?' red':'')+'">'+name+'</div>'+wIcon(w.c)+
       '<div class="tp num">'+Math.round(w.mx)+'° <small>'+Math.round(w.mn)+'°</small></div><i>'+(w.p>=10?w.p+'%':'&nbsp;')+'</i></div>'}).join('');
@@ -226,19 +227,19 @@ function renderWeather(){
 
 /* ---------- festivos de Barcelona (nacionales, de Cataluña y locales) ----------
    Fechas fijas + las que dependen de Pascua. Si un año cambia alguno, edítalo en FIJOS o EXTRA. */
-const FIJOS={'01-01':'Año Nuevo','01-06':'Reyes','05-01':'Fiesta del Trabajo','06-24':'Sant Joan','08-15':'La Asunción',
-  '09-11':'Diada','09-24':'La Mercè','10-12':'Fiesta Nacional','11-01':'Todos los Santos',
-  '12-06':'Constitución','12-08':'La Inmaculada','12-25':'Navidad','12-26':'Sant Esteve'};
-const EXTRA={}; // p. ej. {'2027-12-07':'Puente (ejemplo)'}
+const FIJOS={'01-01':'Cap d\'Any','01-06':'Reis','05-01':'Festa del Treball','06-24':'Sant Joan','08-15':'L\'Assumpció',
+  '09-11':'Diada','09-24':'La Mercè','10-12':'Festa Nacional','11-01':'Tots Sants',
+  '12-06':'Constitució','12-08':'La Puríssima','12-25':'Nadal','12-26':'Sant Esteve'};
+const EXTRA={}; // p. ej. {'2027-12-07':'Pont (exemple)'}
 const festCache={};
 function pascua(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
 function festivos(y){
   if(festCache[y])return festCache[y];
   const r={};for(const md in FIJOS)r[y+'-'+md]=FIJOS[md];
   const p=pascua(y);
-  r[ymd(addD(p,-2))]='Viernes Santo';
-  r[ymd(addD(p,1))]='Lunes de Pascua';
-  r[ymd(addD(p,50))]='Pascua Granada';
+  r[ymd(addD(p,-2))]='Divendres Sant';
+  r[ymd(addD(p,1))]='Dilluns de Pasqua';
+  r[ymd(addD(p,50))]='Pasqua Granada';
   for(const k in EXTRA)if(k.startsWith(y+'-'))r[k]=EXTRA[k];
   return festCache[y]=r;
 }
@@ -250,14 +251,14 @@ const spanN=e=>e.fin?Math.round((pdate(e.fin)-pdate(e.d))/864e5)+1:1;
 const spanI=(e,k)=>Math.round((pdate(k)-pdate(e.d))/864e5)+1;
 function spanTxt(e,long){
   const o=long?{weekday:'long',day:'numeric',month:'long'}:{day:'numeric',month:'short'};
-  const f=d=>pdate(d).toLocaleDateString('es-ES',o).replace('.','');
-  return 'Del '+f(e.d)+' al '+f(e.fin)+(long?' ('+spanN(e)+' días)':'');
+  const f=d=>pdate(d).toLocaleDateString('ca-ES',o).replace('.','');
+  return 'Del '+f(e.d)+' al '+f(e.fin)+(long?' ('+spanN(e)+' dies)':'');
 }
 
 /* ---------- calendario de dos semanas ---------- */
 function renderCal(){
   const today=ymd(new Date()),end=addD(wk,13),now=hmNow();
-  const f=(d,o)=>d.toLocaleDateString('es-ES',o);
+  const f=(d,o)=>d.toLocaleDateString('ca-ES',o);
   $('#weektitle').textContent=f(wk,{day:'numeric',month:'short'})+' – '+f(end,{day:'numeric',month:'short'});
   const cell=$('#grid').clientHeight/2-8;
   const fit=PHONE?99:Math.max(1,Math.floor((cell-36)/26)); // líneas de evento que caben (en el iPhone, todas)
@@ -266,11 +267,11 @@ function renderCal(){
     const d=addD(wk,i),k=ymd(d),list=sortEv(evList().filter(e=>onDay(e,k)));
     const fe=fest(k),room=fe?fit-1:fit;
     const show=list.length>room?Math.max(0,room-1):room,rest=list.length-Math.min(list.length,show);
-    h+='<button class="cell'+(k===today?' today':'')+(k<today?' past':'')+(i%7>4?' wkend':'')+(i%7===6?' sun':'')+(fe?' fest':'')+'" data-day="'+k+'" aria-label="'+esc(f(d,{weekday:'long',day:'numeric',month:'long'}))+(fe?', festivo: '+esc(fe):'')+', '+list.length+' eventos">'+
+    h+='<button class="cell'+(k===today?' today':'')+(k<today?' past':'')+(i%7>4?' wkend':'')+(i%7===6?' sun':'')+(fe?' fest':'')+'" data-day="'+k+'" aria-label="'+esc(f(d,{weekday:'long',day:'numeric',month:'long'}))+(fe?', festiu: '+esc(fe):'')+', '+list.length+' esdeveniments">'+
       '<div class="ch"><span class="dn">'+DN[i%7]+'</span><span class="dd num">'+d.getDate()+'</span>'+(d.getDate()===1||i===0?'<span class="mo">'+esc(f(d,{month:'short'}))+'</span>':'')+'</div>'+
       (fe?'<div class="fe">'+esc(fe)+'</div>':'')+
       list.slice(0,show).map(e=>'<div class="el" style="--c:'+evC(e)+(k===today&&e.time&&e.time<now?';opacity:.5':'')+'">'+(e.fin?'<time>'+spanI(e,k)+'/'+spanN(e)+'</time>':e.time?'<time>'+esc(e.time)+'</time>':'')+'<span>'+esc(e.t)+'</span>'+(evInfo(e).tickets.length?TK:'')+'</div>').join('')+
-      (rest>0?'<div class="more">+'+rest+' más</div>':'')+'</button>';
+      (rest>0?'<div class="more">+'+rest+' més</div>':'')+'</button>';
   }
   $('#grid').innerHTML=h;
   $('#grid').classList.toggle('allpast',ymd(end)<today); // en el iPhone, los días pasados se ocultan salvo si toda la quincena es pasada
@@ -280,7 +281,7 @@ function renderCal(){
     const els=[...c.querySelectorAll('.el')];let more=c.querySelector('.more');
     let n=more?parseInt(more.textContent.replace(/\D/g,''),10)||0:0;
     if(!more){more=document.createElement('div');more.className='more';c.appendChild(more)}
-    while(els.length&&c.scrollHeight>c.clientHeight+1){els.pop().remove();n++;more.textContent='+'+n+' más'}
+    while(els.length&&c.scrollHeight>c.clientHeight+1){els.pop().remove();n++;more.textContent='+'+n+' més'}
   });
 }
 // observa cambios de tamaño sin entrar en bucle: espera al siguiente fotograma y, en el iPhone (donde la altura
@@ -299,17 +300,17 @@ let dayK='';
 const daySrc=()=>$('#dYear')&&$('#dYear').open?YV.list.concat(bdYear(YV.y)):evList();
 function openDay(k){dayK=k;renderDay();$('#dDay').showModal()}
 function renderDay(){
-  $('#dayHead').textContent=pdate(dayK).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
-  const fe=fest(dayK);$('#dayFest').hidden=!fe;$('#dayFest').textContent=fe?'Festivo: '+fe:'';
+  $('#dayHead').textContent=pdate(dayK).toLocaleDateString('ca-ES',{weekday:'long',day:'numeric',month:'long'});
+  const fe=fest(dayK);$('#dayFest').hidden=!fe;$('#dayFest').textContent=fe?'Festiu: '+fe:'';
   const list=sortEv(daySrc().filter(e=>onDay(e,dayK)));
-  $('#dayList').innerHTML=list.length?list.map(e=>'<button class="dev" style="--c:'+evC(e)+'" data-id="'+esc(e.id)+'"><time>'+esc(e.fin?'Día '+spanI(e,dayK)+' de '+spanN(e):e.time||'Todo el día')+'</time><span>'+esc(e.t)+'</span>'+(evInfo(e).tickets.length?TK:'')+'</button>').join(''):'<div class="empty">Nada previsto este día.</div>';
+  $('#dayList').innerHTML=list.length?list.map(e=>'<button class="dev" style="--c:'+evC(e)+'" data-id="'+esc(e.id)+'"><time>'+esc(e.fin?'Dia '+spanI(e,dayK)+' de '+spanN(e):e.time||'Tot el dia')+'</time><span>'+esc(e.t)+'</span>'+(evInfo(e).tickets.length?TK:'')+'</button>').join(''):'<div class="empty">No hi ha res previst aquest dia.</div>';
 }
 $('#dayList').onclick=e=>{const b=e.target.closest('.dev');if(!b)return;$('#dDay').close();const ev=daySrc().find(x=>x.id===b.dataset.id&&onDay(x,dayK));if(ev&&(ev.loc||ev.desc||ev.fin))openInfo(ev);else openEv(ev)};
 $('#dayAdd').onclick=()=>{$('#dDay').close();openEv(null,dayK)};
 $('#dayClose').onclick=()=>$('#dDay').close();
 
 /* ficha de evento (entradas, ubicación, enlaces) */
-const TK='<svg class="tk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-label="Con entrada"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>';
+const TK='<svg class="tk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-label="Amb entrada"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>';
 const URLRE=/https:\/\/[^\s<>"']+/;
 function evInfo(e){
   if(e._info&&e._info.src===e.desc)return e._info;
@@ -317,8 +318,8 @@ function evInfo(e){
   (e.desc||'').split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>{
     const m=l.match(/^([^:]{1,24}):\s*(.+)$/),u=l.match(URLRE);
     const key=m&&!/^https?$/i.test(m[1])?m[1].trim():'';
-    if(u&&/^entradas?$/i.test(key))r.tickets.push(u[0]);
-    else if(u&&!r.info&&(/^(info|web|más info)/i.test(key)||!key))r.info=u[0];
+    if(u&&/^entrad?(es|as?)?$/i.test(key))r.tickets.push(u[0]);
+    else if(u&&!r.info&&(/^(info|web|más info|més info|informació)/i.test(key)||!key))r.info=u[0];
     else if(key)r.rows.push([key,m[2]]);
     else if(!r.sub)r.sub=l;else r.rows.push(['',l]);
   });
@@ -330,19 +331,19 @@ const ICL={map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
   web:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>'};
 let infoEv=null;
 function openInfo(ev){
-  if(ev&&ev.priv){toast('🎁 Es una sorpresa');return}
+  if(ev&&ev.priv){toast('🎁 És una sorpresa');return}
   infoEv=ev;const r=evInfo(ev);
   $('#inT').textContent=ev.t;
-  $('#inWhen').textContent=ev.fin?spanTxt(ev,true):pdate(ev.d).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(ev.time?' · '+ev.time:'');
+  $('#inWhen').textContent=ev.fin?spanTxt(ev,true):pdate(ev.d).toLocaleDateString('ca-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(ev.time?' · '+ev.time:'');
   $('#inSub').hidden=!r.sub;$('#inSub').textContent=r.sub;
-  const rows=(ev.loc?[['Lugar',ev.loc]]:[]).concat(r.rows);
+  const rows=(ev.loc?[['Lloc',ev.loc]]:[]).concat(r.rows);
   $('#inDl').hidden=!rows.length;
   $('#inDl').innerHTML=rows.map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('');
   const a=(u,ic,txt,pri)=>'<a class="btn'+(pri?' pri':'')+'" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+ICL[ic]+esc(txt)+'</a>';
   let l='';
-  if(ev.loc)l+=a('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(ev.loc),'map','Cómo llegar');
-  r.tickets.forEach((u,i)=>l+=a(u,'tk',r.tickets.length>1?'Entrada '+(i+1):'Ver entrada',true));
-  if(r.info)l+=a(r.info,'web','Más info');
+  if(ev.loc)l+=a('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(ev.loc),'map','Com arribar-hi');
+  r.tickets.forEach((u,i)=>l+=a(u,'tk',r.tickets.length>1?'Entrada '+(i+1):'Veure l\'entrada',true));
+  if(r.info)l+=a(r.info,'web','Més informació');
   $('#inLinks').innerHTML=l;$('#inLinks').hidden=!l;
   $('#inEdit').hidden=!!ev.rec||!!ev.fin;
   $('#dInfo').showModal();
@@ -355,15 +356,15 @@ let editing=null,pickC=0;
 function paintColors(){$('#evC').innerHTML=COLORS.map((c,i)=>'<button type="button" style="--c:'+c+'" data-c="'+i+'" class="'+(i===pickC?'sel':'')+'" aria-label="Color '+(i+1)+'"></button>').join('')}
 $('#evC').onclick=e=>{const b=e.target.closest('[data-c]');if(b){pickC=+b.dataset.c;paintColors()}};
 function openEv(ev,day){
-  if(ev&&ev.priv){toast('🎁 Es una sorpresa');return}
+  if(ev&&ev.priv){toast('🎁 És una sorpresa');return}
   editing=ev||null;pickC=ev?ev.c|0:0;
-  $('#evHead').textContent=ev?'Editar evento':'Nuevo evento';
+  $('#evHead').textContent=ev?'Edita l\'esdeveniment':'Nou esdeveniment';
   $('#evT').value=ev?ev.t:'';$('#evD').value=ev?ev.d:day;$('#evH').value=ev?ev.time:'';
   const ro=!!(ev&&ev.rec);
   $('#evDel').style.visibility=ev&&!ro?'visible':'hidden';
   ['#evT','#evD','#evH'].forEach(q=>$(q).disabled=ro);$('#evSave').hidden=ro;$('#evC').style.pointerEvents=ro?'none':'';
   $('#evNote').hidden=!(ro||(!ev&&gOn()));
-  $('#evNote').textContent=ro?'Es un evento que se repite: cámbialo desde Google Calendar.':'Se guardará en el calendario familiar de Google.';
+  $('#evNote').textContent=ro?'És un esdeveniment que es repeteix: canvia\'l des de Google Calendar.':'Es desarà al calendari familiar de Google.';
   paintColors();$('#dEv').showModal();if(!ev)$('#evT').focus();
 }
 $('#fEv').addEventListener('submit',e=>{
@@ -381,7 +382,7 @@ $('#fEv').addEventListener('submit',e=>{
 $('#evCancel').onclick=()=>$('#dEv').close();
 $('#evDel').onclick=()=>{if(!editing)return;const old=editing;
   if(gOn()){G.events=G.events.filter(x=>x!==old);if(G.home)G.home=G.home.filter(x=>x.id!==old.id);refreshEv();$('#dEv').close();gWrite({accion:'borrar',id:old.id});return}
-  events=events.filter(x=>x!==old);saveEv();$('#dEv').close();toast('Evento borrado')};
+  events=events.filter(x=>x!==old);saveEv();$('#dEv').close();toast('Esdeveniment esborrat')};
 
 /* importar .ics (eventos sueltos; las repeticiones no se expanden) */
 $('#icsFile').addEventListener('change',async e=>{
@@ -397,7 +398,7 @@ $('#icsFile').addEventListener('change',async e=>{
     if(events.some(x=>x.t===t&&x.d===d&&x.time===time))continue;
     events.push({id:uid(),t,d,time,c:1});n++;
   }
-  e.target.value='';saveEv();toast(n+' eventos importados');
+  e.target.value='';saveEv();toast(n+' esdeveniments importats');
 });
 
 /* ---------- reloj, próximo evento y salvapantallas ---------- */
@@ -411,8 +412,8 @@ function nextEvents(){
 const nextEvent=()=>nextEvents()[0];
 function whenTxt(n){
   const k=ymd(new Date());
-  const day=n.d===k?'Hoy':n.d===ymd(addD(new Date(),1))?'Mañana':pdate(n.d).toLocaleDateString('es-ES',{weekday:'long',day:'numeric'});
-  return day.charAt(0).toUpperCase()+day.slice(1)+(n.time?' · '+n.time:' · todo el día');
+  const day=n.d===k?'Avui':n.d===ymd(addD(new Date(),1))?'Demà':pdate(n.d).toLocaleDateString('ca-ES',{weekday:'long',day:'numeric'});
+  return day.charAt(0).toUpperCase()+day.slice(1)+(n.time?' · '+n.time:' · tot el dia');
 }
 /* ---------- fase lunar ---------- */
 // Fases lunares (Meeus, Astronomical Algorithms, cap. 49). type: 0 nueva, 1 c. creciente, 2 llena, 3 c. menguante
@@ -444,7 +445,7 @@ function moonPhaseDate(k,type){
   jde+=c-69/86400; // TT -> UT aprox.
   return new Date((jde-2440587.5)*86400000);
 }
-const SYN=29.530588853,PH=['Luna nueva','Cuarto creciente','Luna llena','Cuarto menguante'],PHS=['Nueva','Creciente','Llena','Menguante'],PHL=['Nueva','Creciente','Llena','Menguante'];
+const SYN=29.530588853,PH=['Lluna nova','Quart creixent','Lluna plena','Quart minvant'],PHS=['Nova','Creixent','Plena','Minvant'],PHL=['Nova','Creixent','Plena','Minvant'];
 let moonCache={day:'',ev:[]};
 function moonEvents(){
   const n=new Date(),key=ymd(n);
@@ -481,21 +482,21 @@ function renderMoon(){
   const age=lastNew?(now-lastNew.d)/864e5:((prev.t*SYN/4)+(now-prev.d)/864e5);
   const ill=Math.round((1-Math.cos(2*Math.PI*age/SYN))/2*100);
   const near=[prev,ev[i]].find(e=>ymd(e.d)===ymd(now));
-  const name=near?PH[near.t]:['Luna creciente','Gibosa creciente','Gibosa menguante','Luna menguante'][prev.t];
-  const dl=d=>{const k=ymd(d);const wd=k===ymd(now)?'hoy':k===ymd(addD(now,1))?'mañana':d.toLocaleDateString('es-ES',{weekday:'short'}).replace('.','');return '<i>'+wd+'</i><time>'+d.getDate()+'</time>'};
+  const name=near?PH[near.t]:['Lluna creixent','Gibosa creixent','Gibosa minvant','Lluna minvant'][prev.t];
+  const dl=d=>{const k=ymd(d);const wd=k===ymd(now)?'avui':k===ymd(addD(now,1))?'demà':d.toLocaleDateString('ca-ES',{weekday:'short'}).replace('.','');return '<i>'+wd+'</i><time>'+d.getDate()+'</time>'};
   const tAge=t=>[0.01,SYN/4,SYN/2,SYN*3/4][t];
-  $('#moon').innerHTML='<div class="mnow">'+moonSvg(age)+'<div><b>'+name+'</b><span>'+ill+' % iluminada</span></div></div>'+
-    '<div class="mnext">'+nx.map(e=>'<div title="'+PH[e.t]+' · '+e.d.toLocaleString('es-ES',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'" aria-label="'+PH[e.t]+', '+e.d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric'})+'">'+moonSvg(tAge(e.t))+dl(e.d)+'</div>').join('')+'</div>';
+  $('#moon').innerHTML='<div class="mnow">'+moonSvg(age)+'<div><b>'+name+'</b><span>'+ill+' % il·luminada</span></div></div>'+
+    '<div class="mnext">'+nx.map(e=>'<div title="'+PH[e.t]+' · '+e.d.toLocaleString('ca-ES',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'" aria-label="'+PH[e.t]+', '+e.d.toLocaleDateString('ca-ES',{weekday:'long',day:'numeric'})+'">'+moonSvg(tAge(e.t))+dl(e.d)+'</div>').join('')+'</div>';
   alignMoon();
 }
 function shortWhen(n){
-  const k=ymd(new Date()),d=n.d===k?'Hoy':n.d===ymd(addD(new Date(),1))?'Mañana':pdate(n.d).toLocaleDateString('es-ES',{weekday:'short',day:'numeric'}).replace('.','');
+  const k=ymd(new Date()),d=n.d===k?'Avui':n.d===ymd(addD(new Date(),1))?'Demà':pdate(n.d).toLocaleDateString('ca-ES',{weekday:'short',day:'numeric'}).replace('.','');
   return d.charAt(0).toUpperCase()+d.slice(1)+(n.time?' · '+n.time:'');
 }
 function renderNext(){
   const list=nextEvents(),n=list[0];
-  if(!n){$('#next').innerHTML='<div class="next"><div class="lb">Próximo</div><div class="wh" style="color:var(--mute)">Nada previsto</div></div>';return}
-  $('#next').innerHTML='<div class="next" data-id="'+esc(n.id)+'" style="--c:'+evC(n)+'"><div class="lb">Próximo</div><div class="tt">'+esc(n.t)+'</div><div class="wh">'+esc(whenTxt(n))+'</div></div>'+
+  if(!n){$('#next').innerHTML='<div class="next"><div class="lb">Pròxim</div><div class="wh" style="color:var(--mute)">Res previst</div></div>';return}
+  $('#next').innerHTML='<div class="next" data-id="'+esc(n.id)+'" style="--c:'+evC(n)+'"><div class="lb">Pròxim</div><div class="tt">'+esc(n.t)+'</div><div class="wh">'+esc(whenTxt(n))+'</div></div>'+
     (list.length>1?'<div class="nmore">'+list.slice(1).map(e=>'<button data-id="'+esc(e.id)+'" style="--c:'+evC(e)+'"><span class="w">'+esc(shortWhen(e))+'</span><span class="t">'+esc(e.t)+'</span></button>').join('')+'</div>':'');
   // quita los que no caben enteros
   const box=$('#next'),more=box.querySelector('.nmore');
@@ -513,7 +514,7 @@ function renderChip(){
 function tick(){
   const n=new Date(),hh=pad(n.getHours()),mm=pad(n.getMinutes());
   $('#time').innerHTML=hh+':'+mm+'<span class="sec">'+pad(n.getSeconds())+'</span>';
-  const ds=n.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+  const ds=n.toLocaleDateString('ca-ES',{weekday:'long',day:'numeric',month:'long'});
   $('#date').textContent=ds;
   if(lastDay!==ymd(n)){const first=!lastDay;lastDay=ymd(n);if(!first){wk=monday(n);renderWeather()}renderCal();renderNext()}
   document.body.classList.toggle('night',isNight()&&!saverOn&&!PHONE);
@@ -529,7 +530,7 @@ function tick(){
 function saverInfo(){
   let h='';
   if(wx?.data){const c=wx.data.current;h+='<span>'+wIcon(c.weather_code,c.is_day)+Math.round(c.temperature_2m)+'° '+esc(WDESC[c.weather_code]||'')+'</span>'}
-  const n=nextEvent();if(n&&n.d===ymd(new Date()))h+='<span>'+esc(n.time||'Hoy')+' · '+esc(n.t)+'</span>';
+  const n=nextEvent();if(n&&n.d===ymd(new Date()))h+='<span>'+esc(n.time||'Avui')+' · '+esc(n.t)+'</span>';
   if(T.end)h+='<span style="color:var(--acc)">⏱ '+fmt(T.end-Date.now())+'</span>';
   $('#sinfo').innerHTML=h;
 }
@@ -556,7 +557,7 @@ const T={total:300000,left:300000,end:0,ring:null};let actx=null;
 const fmt=ms=>{ms=Math.max(0,ms);const s=Math.ceil(ms/1000);return (s>=3600?Math.floor(s/3600)+':':'')+pad(Math.floor(s/60)%60)+':'+pad(s%60)};
 $('#presets').innerHTML=[1,3,5,10,15,20,30,60].map(m=>'<button class="btn" data-m="'+m+'">'+(m<60?m+' min':'1 h')+'</button>').join('');
 $('#presets').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;stopRing();T.total=T.left=b.dataset.m*60000;T.end=0;paintTimer()};
-function paintTimer(){$('#tdisp').textContent=fmt(T.end?T.end-Date.now():T.left);$('#tGo').textContent=T.ring?'Parar alarma':T.end?'Pausar':(T.left<T.total?'Seguir':'Empezar');renderQuick();renderChip()}
+function paintTimer(){$('#tdisp').textContent=fmt(T.end?T.end-Date.now():T.left);$('#tGo').textContent=T.ring?'Atura l\'alarma':T.end?'Pausa':(T.left<T.total?'Continua':'Comença');renderQuick();renderChip()}
 $('#tGo').onclick=()=>{
   if(T.ring){stopRing();T.left=T.total;paintTimer();return}
   if(T.end){T.left=T.end-Date.now();T.end=0}
@@ -568,7 +569,7 @@ $('#tClose').onclick=()=>$('#dTimer').close();
 function timerTick(){
   if(!T.end)return;
   const left=T.end-Date.now();
-  if(left<=0){T.end=0;T.left=0;startRing();if(saverOn)hideSaver();if(!$('#dTimer').open)$('#dTimer').showModal();paintTimer();toast('¡Tiempo!');return}
+  if(left<=0){T.end=0;T.left=0;startRing();if(saverOn)hideSaver();if(!$('#dTimer').open)$('#dTimer').showModal();paintTimer();toast('Temps!');return}
   if($('#dTimer').open)$('#tdisp').textContent=fmt(left);
   const c=$('#tchip');if(c)c.textContent='⏱ '+fmt(left);
   const q=$('#quick [data-a=timer]');if(q)q.lastChild.textContent=fmt(left);
@@ -590,11 +591,11 @@ const IC={
 function renderQuick(){
   const safe=u=>/^[a-z][a-z0-9+.-]*:/i.test(u)&&!/^(javascript|data|vbscript):/i.test(u);
   $('#quick').innerHTML=
-    '<button class="q'+(T.end||T.ring?' live':'')+'" data-a="timer">'+IC.timer+'<span>'+(T.end?fmt(T.end-Date.now()):'Temporizador')+'</span></button>'+
-    '<button class="q" data-a="saver">'+IC.saver+'Salvapantallas</button>'+
+    '<button class="q'+(T.end||T.ring?' live':'')+'" data-a="timer">'+IC.timer+'<span>'+(T.end?fmt(T.end-Date.now()):'Temporitzador')+'</span></button>'+
+    '<button class="q" data-a="saver">'+IC.saver+'Estalvi de pantalla</button>'+
     cfg.links.filter(l=>l.n&&safe(l.u)).map(l=>'<a class="q" href="'+esc(l.u)+'" target="_blank" rel="noopener">'+(IC[l.i]&&l.i!=='full'&&l.i!=='set'?IC[l.i]:'<span class="mono">'+esc(l.n.trim().charAt(0).toUpperCase())+'</span>')+esc(l.n)+'</a>').join('')+
     '<button class="q ico" data-a="full" aria-label="Pantalla completa" title="Pantalla completa">'+IC.full+'</button>'+
-    '<button class="q ico" data-a="set" aria-label="Ajustes" title="Ajustes">'+IC.set+'</button>';
+    '<button class="q ico" data-a="set" aria-label="Configuració" title="Configuració">'+IC.set+'</button>';
 }
 $('#quick').addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
@@ -602,12 +603,12 @@ $('#quick').addEventListener('click',e=>{
   if(a==='saver')showSaver();
   if(a==='set')openSet();
   if(a==='full'){const d=document.documentElement,doc=document;
-    try{if(doc.fullscreenElement||doc.webkitFullscreenElement)(doc.exitFullscreen||doc.webkitExitFullscreen).call(doc);else{const r=(d.requestFullscreen||d.webkitRequestFullscreen);if(r)r.call(d);else toast('Usa «Añadir a pantalla de inicio» para verlo a pantalla completa')}}catch(err){toast('Pantalla completa no disponible aquí')}}
+    try{if(doc.fullscreenElement||doc.webkitFullscreenElement)(doc.exitFullscreen||doc.webkitExitFullscreen).call(doc);else{const r=(d.requestFullscreen||d.webkitRequestFullscreen);if(r)r.call(d);else toast('Fes servir «Afegeix a la pantalla d\'inici» per veure-ho a pantalla completa')}}catch(err){toast('La pantalla completa no està disponible aquí')}}
 });
 
 /* ---------- ajustes ---------- */
 let pending=null;
-function linkRow(l){return '<div class="lr" data-i="'+esc(l.i||'')+'"><input placeholder="Nombre" value="'+esc(l.n)+'"><input placeholder="https://…" value="'+esc(l.u)+'" inputmode="url" autocapitalize="off"><button type="button" aria-label="Quitar">×</button></div>'}
+function linkRow(l){return '<div class="lr" data-i="'+esc(l.i||'')+'"><input placeholder="Nom" value="'+esc(l.n)+'"><input placeholder="https://…" value="'+esc(l.u)+'" inputmode="url" autocapitalize="off"><button type="button" aria-label="Treu">×</button></div>'}
 /* tema */
 const mqLight=matchMedia('(prefers-color-scheme: light)');
 function applyTheme(t){
@@ -629,26 +630,26 @@ function openSet(){
 $('#sLinks').onclick=e=>{if(e.target.closest('button'))e.target.closest('.lr').remove()};
 $('#sAddLink').onclick=()=>$('#sLinks').insertAdjacentHTML('beforeend',linkRow({n:'',u:'https://'}));
 $('#sFind').onclick=async()=>{
-  const q=$('#sCity').value.trim();if(!q)return;$('#sCityOk').textContent='Buscando…';
-  try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=es&name='+encodeURIComponent(q));const j=await r.json();const p=j.results?.[0];
-    if(!p){$('#sCityOk').textContent='No encontrada';return}
+  const q=$('#sCity').value.trim();if(!q)return;$('#sCityOk').textContent='Cercant…';
+  try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=ca&name='+encodeURIComponent(q));const j=await r.json();const p=j.results?.[0];
+    if(!p){$('#sCityOk').textContent='No s\'ha trobat';return}
     pending={name:p.name,lat:p.latitude,lon:p.longitude};$('#sCityOk').textContent='✓ '+[p.name,p.admin1,p.country].filter(Boolean).join(', ');
-  }catch(e){$('#sCityOk').textContent='Sin conexión'}
+  }catch(e){$('#sCityOk').textContent='Sense connexió'}
 };
 $('#sGeo').onclick=()=>{
-  if(!navigator.geolocation){$('#sCityOk').textContent='Ubicación no disponible';return}
-  $('#sCityOk').textContent='Obteniendo ubicación…';
-  navigator.geolocation.getCurrentPosition(p=>{pending={name:'Mi ubicación',lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3)};$('#sCity').value='Mi ubicación';$('#sCityOk').textContent='✓ Ubicación obtenida'},()=>{$('#sCityOk').textContent='Permiso denegado'},{timeout:10000});
+  if(!navigator.geolocation){$('#sCityOk').textContent='Ubicació no disponible';return}
+  $('#sCityOk').textContent='Obtenint la ubicació…';
+  navigator.geolocation.getCurrentPosition(p=>{pending={name:'La meva ubicació',lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3)};$('#sCity').value='La meva ubicació';$('#sCityOk').textContent='✓ Ubicació obtinguda'},()=>{$('#sCityOk').textContent='Permís denegat'},{timeout:10000});
 };
 $('#sIcs').onclick=()=>$('#icsFile').click();
 $('#sGTest').onclick=async()=>{
   const url=$('#sGUrl').value.trim(),key=$('#sGKey').value.trim();
-  if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)){$('#sGOk').textContent='La URL debe ser de script.google.com';return}
-  $('#sGOk').textContent='Probando…';
-  try{const j=await gFetch(url,key,gWindow());$('#sGOk').textContent='✓ '+String(j.calendario||'Calendario')+': '+(j.eventos||[]).length+' eventos'}
+  if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)){$('#sGOk').textContent='La URL ha de ser de script.google.com';return}
+  $('#sGOk').textContent='Provant…';
+  try{const j=await gFetch(url,key,gWindow());$('#sGOk').textContent='✓ '+String(j.calendario||'Calendari')+': '+(j.eventos||[]).length+' esdeveniments'}
   catch(e){$('#sGOk').textContent='✗ '+(e.message||'Error')}
 };
-$('#sClear').onclick=e=>{const b=e.target;if(b.dataset.sure){events=[];saveEv();b.textContent='Borrar todos los eventos';delete b.dataset.sure;toast('Eventos borrados')}else{b.dataset.sure=1;b.textContent='Toca otra vez para confirmar';setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent='Borrar todos los eventos'}},4000)}};
+$('#sClear').onclick=e=>{const b=e.target;if(b.dataset.sure){events=[];saveEv();b.textContent='Esborra tots els esdeveniments';delete b.dataset.sure;toast('Esdeveniments esborrats')}else{b.dataset.sure=1;b.textContent='Toca un altre cop per confirmar';setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent='Esborra tots els esdeveniments'}},4000)}};
 $('#sCancel').onclick=()=>{$('#dSet').close();applyTheme(cfg.theme||'dark')};
 $('#sTheme').onchange=()=>applyTheme($('#sTheme').value); // vista previa al momento
 $('#dSet').addEventListener('cancel',()=>applyTheme(cfg.theme||'dark'));
@@ -658,11 +659,11 @@ $('#fSet').addEventListener('submit',()=>{
   cfg.links=[...$('#sLinks').querySelectorAll('.lr')].map(r=>{const i=r.querySelectorAll('input');return{n:i[0].value.trim(),u:i[1].value.trim(),i:r.dataset.i||''}}).filter(l=>l.n&&l.u&&l.u!=='https://');
   const gu=$('#sGUrl').value.trim(),gk=$('#sGKey').value.trim();
   cfg.gcal=gu&&gk&&/^https:\/\/script\.google(usercontent)?\.com\//.test(gu)?{url:gu,key:gk}:null;
-  G.err='';store('casa.cfg',cfg);renderQuick();if(moved)loadWeather();srcTxt();refreshEv();gLoad();bdLoad();toast('Ajustes guardados');
+  G.err='';store('casa.cfg',cfg);renderQuick();if(moved)loadWeather();srcTxt();refreshEv();gLoad();bdLoad();toast('Configuració desada');
 });
 
 /* ---------- tipos de evento (por el título) ---------- */
-const KINDS=[{k:'surprise',n:'🎁 Sorpresas',c:'#ff7eb6'},{k:'bday',n:'🎂 Cumpleaños',c:BDC_D},{k:'marc',n:'⚽ Marc',c:'#5fd6a4'},{k:'eric',n:'⚽ Eric',c:'#ffc35a'},{k:'fcb',n:'🔵🔴 Barça',c:'#5b8cff'},{k:'show',n:'🎭 Espectáculos',c:'#c08bff'},{k:'trip',n:'✈️ Viajes',c:'#4fd1e0'},{k:'other',n:'Otros',c:'#9aa0ab'}];
+const KINDS=[{k:'surprise',n:'🎁 Sorpreses',c:'#ff7eb6'},{k:'bday',n:'🎂 Aniversaris',c:BDC_D},{k:'marc',n:'⚽ Marc',c:'#5fd6a4'},{k:'eric',n:'⚽ Eric',c:'#ffc35a'},{k:'fcb',n:'🔵🔴 Barça',c:'#5b8cff'},{k:'show',n:'🎭 Espectacles',c:'#c08bff'},{k:'trip',n:'✈️ Viatges',c:'#4fd1e0'},{k:'other',n:'Altres',c:'#9aa0ab'}];
 function kindOf(e){
   const t=e.t||'';
   if(e.priv||/🎁/.test(t))return 'surprise';
@@ -671,7 +672,7 @@ function kindOf(e){
   if(/⚽/.test(t)&&/\bMarc\b/i.test(t))return 'marc';
   if(/🔵🔴|\bBar[cç]a\b|FC Barcelona/i.test(t))return 'fcb';
   if(/🎭|🎵/.test(t))return 'show';
-  if(/✈|\bviaje\b/i.test(t))return 'trip';
+  if(/✈|\bvia(je|tge)\b/i.test(t))return 'trip';
   return 'other';
 }
 
@@ -689,13 +690,13 @@ async function yLoad(){
     const seen=new Set(),out=[];
     res.flat().forEach(e=>{const k=e.id+'|'+e.d;if(!seen.has(k)&&e.d<=Y+'-12-31'&&(e.fin||e.d)>=Y+'-01-01'){seen.add(k);out.push(e)}});
     if(YV.y===Y){YV.list=out;YV.at=Date.now();store('casa.year',{y:Y,list:out,at:YV.at})}
-  }catch(e){if(YV.y===Y)YV.err='Sin conexión con Google'}
+  }catch(e){if(YV.y===Y)YV.err='Sense connexió amb Google'}
   YV.busy=false;if(YV.y===Y)yRender();
 }
 function ySrc(){
   const el=$('#ySrc'),t=YV.at?new Date(YV.at):null,hm=t?pad(t.getHours())+':'+pad(t.getMinutes()):'';
   el.className='ysrc'+(YV.err?' err':'');
-  el.textContent=YV.busy?'Cargando…'+(hm?' (datos de las '+hm+')':''):YV.err?YV.err+(hm?' · datos de las '+hm:''):gOn()?'Google · '+hm:'Solo en este iPad';
+  el.textContent=YV.busy?'Carregant…'+(hm?' (dades de les '+hm+')':''):YV.err?YV.err+(hm?' · dades de les '+hm:''):gOn()?'Google · '+hm:'Només en aquest iPad';
 }
 function yRender(){
   const Y=YV.y,today=ymd(new Date());
@@ -706,18 +707,18 @@ function yRender(){
   let h='';
   for(let m=0;m<12;m++){
     const first=new Date(Y,m,1),off=(first.getDay()+6)%7,n=new Date(Y,m+1,0).getDate();
-    h+='<div class="ym'+(today.slice(0,7)===ymd(first).slice(0,7)?' cur':'')+'"><div class="ymt">'+esc(first.toLocaleDateString('es-ES',{month:'long'}))+'</div><div class="ywd">'+['L','M','X','J','V','S','D'].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="ydg">';
+    h+='<div class="ym'+(today.slice(0,7)===ymd(first).slice(0,7)?' cur':'')+'"><div class="ymt">'+esc(first.toLocaleDateString('ca-ES',{month:'long'}))+'</div><div class="ywd">'+['Dl','Dt','Dc','Dj','Dv','Ds','Dg'].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="ydg">';
     for(let i=0;i<off;i++)h+='<span></span>';
     for(let d=1;d<=n;d++){
       const k=ymd(new Date(Y,m,d)),fe=fest(k),dow=(off+d-1)%7,ks=by[k]?KINDS.map(x=>x.k).filter(x=>by[k].has(x)):[];
       let st='';
       if(ks.length){const p=100/ks.length;st=' style="--g:'+ks.map((x,i)=>col[x]+' '+(i*p).toFixed(2)+'% '+((i+1)*p).toFixed(2)+'%').join(',')+';--in:color-mix(in srgb,'+col[ks[0]]+' 22%,var(--panel2))"'}
-      h+='<button class="yd'+(dow===6?' sun':'')+(fe?' fest':'')+(k<today?' past':'')+(k===today?' today':'')+'" data-d="'+k+'" aria-label="'+esc(pdate(k).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}))+(fe?', festivo: '+esc(fe):'')+(ks.length?', '+esc(ks.map(x=>KINDS.find(z=>z.k===x).n).join(', ')):'')+'"><span class="yn'+(ks.length?' ev':'')+'"'+st+'>'+d+'</span></button>';
+      h+='<button class="yd'+(dow===6?' sun':'')+(fe?' fest':'')+(k<today?' past':'')+(k===today?' today':'')+'" data-d="'+k+'" aria-label="'+esc(pdate(k).toLocaleDateString('ca-ES',{weekday:'long',day:'numeric',month:'long'}))+(fe?', festiu: '+esc(fe):'')+(ks.length?', '+esc(ks.map(x=>KINDS.find(z=>z.k===x).n).join(', ')):'')+'"><span class="yn'+(ks.length?' ev':'')+'"'+st+'>'+d+'</span></button>';
     }
     h+='</div></div>';
   }
   $('#yGrid').innerHTML=h;
-  $('#yLeg').innerHTML=KINDS.map(x=>'<button type="button" data-k="'+x.k+'" class="'+(YV.hide.has(x.k)?'off':'')+'" style="--c:'+x.c+'" aria-pressed="'+!YV.hide.has(x.k)+'"><i></i><span>'+esc(x.n)+'</span><b>'+(cnt[x.k]||0)+'</b></button>').join('')+'<span class="fl"><i></i>Festivo</span>';
+  $('#yLeg').innerHTML=KINDS.map(x=>'<button type="button" data-k="'+x.k+'" class="'+(YV.hide.has(x.k)?'off':'')+'" style="--c:'+x.c+'" aria-pressed="'+!YV.hide.has(x.k)+'"><i></i><span>'+esc(x.n)+'</span><b>'+(cnt[x.k]||0)+'</b></button>').join('')+'<span class="fl"><i></i>Festiu</span>';
   ySrc();
 }
 function yGo(Y){YV.y=Y;yUseCache();yRender();yLoad()}
@@ -748,7 +749,7 @@ async function agLoad(more){
     got.forEach(e=>{if(!seen.has(e.id+'|'+e.d))AG.list.push(e)});
     AG.to=hasta;
   }catch(e){
-    AG.err='No se pudo cargar de Google: se muestra lo que ya hay en pantalla';
+    AG.err='No s\'ha pogut carregar de Google: es mostra el que ja hi ha a la pantalla';
     const seen=new Set(AG.list.map(e=>e.id+'|'+e.d));
     evList().filter(e=>(e.fin||e.d)>=desde&&e.d<hasta).forEach(e=>{if(!seen.has(e.id+'|'+e.d))AG.list.push(e)});
     AG.to=hasta;
@@ -764,11 +765,11 @@ function agItems(){
 function agD(e){const k=ymd(new Date());return e.d<k?k:e.d}
 function agDayLabel(k){
   const d=pdate(k),t=ymd(new Date()),m=ymd(addD(new Date(),1));
-  const long=d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
-  if(k===t)return ['Hoy',long];if(k===m)return ['Mañana',long];
+  const long=d.toLocaleDateString('ca-ES',{weekday:'long',day:'numeric',month:'long'});
+  if(k===t)return ['Avui',long];if(k===m)return ['Demà',long];
   return [long.charAt(0).toUpperCase()+long.slice(1),''];
 }
-const agPlace=e=>e.loc||(evInfo(e).rows.find(r=>/^(pista|lugar|sitio)$/i.test(r[0]))||[])[1]||'';
+const agPlace=e=>e.loc||(evInfo(e).rows.find(r=>/^(pista|lugar|sitio|lloc)$/i.test(r[0]))||[])[1]||'';
 function agRender(loading){
   const items=agItems();let h='',last='';
   items.forEach(e=>{
@@ -776,23 +777,23 @@ function agRender(loading){
     if(ed!==last){last=ed;const [a,b]=agDayLabel(ed),fe=fest(ed),dow=pdate(ed).getDay();
       h+='<div class="agday'+(fe||dow===0?' red':'')+'"><b>'+esc(a)+'</b>'+(b?' · '+esc(b):'')+(fe?'<span class="fs">'+esc(fe)+'</span>':'')+'</div>'}
     const pl=e.fin?spanTxt(e)+(agPlace(e)?' · '+agPlace(e):''):agPlace(e);
-    h+='<button class="agev" data-id="'+esc(e.id)+'" data-d="'+esc(e.d)+'" style="--c:'+evC(e)+'"><time>'+esc(e.fin?spanN(e)+' días':e.time||'Todo el día')+'</time><span class="at">'+esc(e.t)+'</span>'+(evInfo(e).tickets.length?TK:'<span></span>')+(pl?'<span class="ap">'+esc(pl)+'</span>':'')+'</button>';
+    h+='<button class="agev" data-id="'+esc(e.id)+'" data-d="'+esc(e.d)+'" style="--c:'+evC(e)+'"><time>'+esc(e.fin?spanN(e)+' dies':e.time||'Tot el dia')+'</time><span class="at">'+esc(e.t)+'</span>'+(evInfo(e).tickets.length?TK:'<span></span>')+(pl?'<span class="ap">'+esc(pl)+'</span>':'')+'</button>';
   });
-  const fT=d=>pdate(d).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
-  if(!items.length&&!loading)h='<div class="agempty">'+(AG.filter==='all'?'No hay nada previsto':'No hay eventos de este tipo')+' hasta el '+esc(fT(ymd(addD(pdate(AG.to),-1))))+'.</div>';
+  const fT=d=>pdate(d).toLocaleDateString('ca-ES',{day:'numeric',month:'short'});
+  if(!items.length&&!loading)h='<div class="agempty">'+(AG.filter==='all'?'No hi ha res previst':'No hi ha esdeveniments d\'aquest tipus')+' fins al '+esc(fT(ymd(addD(pdate(AG.to),-1))))+'.</div>';
   if(AG.err)h='<div class="evnote" style="margin-top:14px">'+esc(AG.err)+'</div>'+h;
-  h+='<div class="agmore">'+(loading?'<span class="agempty" style="padding:0">Cargando…</span>':'<button type="button" class="btn" id="agMore">Ver más (hasta el '+esc(fT(ymd(addD(pdate(AG.to),AG_DIAS-1))))+')</button>')+'</div>';
+  h+='<div class="agmore">'+(loading?'<span class="agempty" style="padding:0">Carregant…</span>':'<button type="button" class="btn" id="agMore">Mostra\'n més (fins al '+esc(fT(ymd(addD(pdate(AG.to),AG_DIAS-1))))+')</button>')+'</div>';
   $('#agBody').innerHTML=h;
 }
 function agText(){
   const items=agItems();if(!items.length)return '';
-  const f=d=>{const s=pdate(d).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'');return s.charAt(0).toUpperCase()+s.slice(1)};
+  const f=d=>{const s=pdate(d).toLocaleDateString('ca-ES',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'');return s.charAt(0).toUpperCase()+s.slice(1)};
   let out='',last='';
   items.forEach(e=>{
     const ed=agD(e);
-    if(ed!==last){last=ed;out+=(out?'\n':'')+f(ed)+(fest(ed)?' (festivo)':'')+'\n'}
+    if(ed!==last){last=ed;out+=(out?'\n':'')+f(ed)+(fest(ed)?' (festiu)':'')+'\n'}
     const pl=agPlace(e);
-    out+='· '+(e.fin?spanTxt(e).toLowerCase():e.time||'Todo el día')+' '+e.t+(pl?' — '+pl:'')+'\n';
+    out+='· '+(e.fin?spanTxt(e).toLowerCase():e.time||'Tot el dia')+' '+e.t+(pl?' — '+pl:'')+'\n';
   });
   return out.trim();
 }
@@ -811,8 +812,8 @@ $('#agBody').addEventListener('click',e=>{
 });
 $('#agCopy').onclick=async()=>{
   const b=$('#agCopy'),t=agText();
-  const msg=!t?'Nada que copiar':await copyText(t)?'✓ Copiada':'No se pudo copiar';
-  b.textContent=msg;clearTimeout(b._t);b._t=setTimeout(()=>b.textContent='Copiar como texto',2200);
+  const msg=!t?'No hi ha res a copiar':await copyText(t)?'✓ Copiada':'No s\'ha pogut copiar';
+  b.textContent=msg;clearTimeout(b._t);b._t=setTimeout(()=>b.textContent='Copia com a text',2200);
 };
 // si se edita o borra algo desde la agenda, se vuelve a cargar
 $('#dEv').addEventListener('close',()=>{if($('#dAg').open)setTimeout(()=>agLoad(false),1500)});
@@ -826,19 +827,19 @@ function bdRender(){
   let h='';
   for(let m=0;m<12;m++){
     const mm=pad(m+1),first=new Date(Y,m,1),items=list.filter(e=>e.d.slice(5,7)===mm).sort((a,b)=>a.d.localeCompare(b.d));
-    h+='<div class="bm'+(today.slice(0,7)===Y+'-'+mm?' cur':'')+'"><div class="bmt"><span>'+esc(first.toLocaleDateString('es-ES',{month:'long'}))+'</span>'+(items.length?'<b>'+items.length+'</b>':'')+'</div><div class="bml">';
-    h+=items.length?items.map(e=>{const p=BD.list[e.bi],d=pdate(e.d),wd=d.toLocaleDateString('es-ES',{weekday:'short'}).replace('.','');
-      return '<button class="bdr'+(e.d<today?' past':'')+(e.d===today?' today':'')+(e===up&&e.d!==today?' next':'')+'" data-id="'+esc(e.id)+'"><span class="bdd"><b>'+d.getDate()+'</b><i>'+esc(wd)+'</i></span><span class="bdn"><span>'+esc(p.n)+(e.d===today?' 🎉':'')+'</span>'+(p.f?'<i>'+esc(p.f)+'</i>':'')+'</span>'+(e.age?'<span class="bda"><b>'+e.age+'</b><i>años</i></span>':'')+'</button>'}).join(''):'<div class="bme">—</div>';
+    h+='<div class="bm'+(today.slice(0,7)===Y+'-'+mm?' cur':'')+'"><div class="bmt"><span>'+esc(first.toLocaleDateString('ca-ES',{month:'long'}))+'</span>'+(items.length?'<b>'+items.length+'</b>':'')+'</div><div class="bml">';
+    h+=items.length?items.map(e=>{const p=BD.list[e.bi],d=pdate(e.d),wd=d.toLocaleDateString('ca-ES',{weekday:'short'}).replace('.','');
+      return '<button class="bdr'+(e.d<today?' past':'')+(e.d===today?' today':'')+(e===up&&e.d!==today?' next':'')+'" data-id="'+esc(e.id)+'"><span class="bdd"><b>'+d.getDate()+'</b><i>'+esc(wd)+'</i></span><span class="bdn"><span>'+esc(p.n)+(e.d===today?' 🎉':'')+'</span>'+(p.f?'<i>'+esc(p.f)+'</i>':'')+'</span>'+(e.age?'<span class="bda"><b>'+e.age+'</b><i>anys</i></span>':'')+'</button>'}).join(''):'<div class="bme">—</div>';
     h+='</div></div>';
   }
   $('#bGrid').innerHTML=h;
   const sin=BD.list.filter(p=>!p.d).map(p=>p.n);
-  $('#bFoot').innerHTML=(up?'<span class="bnx">Próximo: <b>'+esc(BD.list[up.bi].n)+'</b> · '+esc(up.d===today?'¡hoy!':pdate(up.d).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})+(Math.round((pdate(up.d)-pdate(today))/864e5)===1?' (mañana)':' (en '+Math.round((pdate(up.d)-pdate(today))/864e5)+' días)'))+(up.age?' · cumple '+up.age:'')+'</span>':'')+
-    (sin.length?'<span class="bsin">Sin fecha en la hoja ('+sin.length+'): '+esc(sin.join(', '))+'</span>':'');
+  $('#bFoot').innerHTML=(up?'<span class="bnx">Pròxim: <b>'+esc(BD.list[up.bi].n)+'</b> · '+esc(up.d===today?'avui!':pdate(up.d).toLocaleDateString('ca-ES',{weekday:'long',day:'numeric',month:'long'})+(Math.round((pdate(up.d)-pdate(today))/864e5)===1?' (demà)':' (d\'aquí a '+Math.round((pdate(up.d)-pdate(today))/864e5)+' dies)'))+(up.age?' · en fa '+up.age:'')+'</span>':'')+
+    (sin.length?'<span class="bsin">Sense data al full ('+sin.length+'): '+esc(sin.join(', '))+'</span>':'');
   const s=$('#bSrc'),t=BD.at?new Date(BD.at):null,hm=t?pad(t.getHours())+':'+pad(t.getMinutes()):'';
   s.className='ysrc'+(BD.err?' err':'');
-  s.textContent=!gOn()?'Conecta el calendario de Google en Ajustes':BD.err==='viejo'?'Falta actualizar el Apps Script':BD.busy&&!BD.at?'Cargando…':BD.err?BD.err+(hm?' · datos de las '+hm:''):'Hoja de Google · '+hm;
-  if(!BD.list.length&&!BD.busy)$('#bGrid').innerHTML='<div class="agempty" style="grid-column:1/-1">'+(BD.err==='viejo'?'Para ver los cumpleaños hay que actualizar el Apps Script (instrucciones en el README).':'Todavía no hay cumpleaños.')+'</div>';
+  s.textContent=!gOn()?'Connecta el calendari de Google a Configuració':BD.err==='viejo'?'Cal actualitzar l\'Apps Script':BD.busy&&!BD.at?'Carregant…':BD.err?BD.err+(hm?' · dades de les '+hm:''):'Full de Google · '+hm;
+  if(!BD.list.length&&!BD.busy)$('#bGrid').innerHTML='<div class="agempty" style="grid-column:1/-1">'+(BD.err==='viejo'?'Per veure els aniversaris cal actualitzar l\'Apps Script (instruccions al README).':'Encara no hi ha aniversaris.')+'</div>';
 }
 $('#bdW').onclick=()=>{BV.y=new Date().getFullYear();$('#dBd').showModal();bdRender();bdLoad().then(()=>{});if(PHONE){const m=$('#bGrid .bm.cur');if(m)m.scrollIntoView({block:'start'})}};
 $('#bClose').onclick=()=>$('#dBd').close();
@@ -861,11 +862,11 @@ function gDaily(){
   wk=monday(new Date());renderCal();gLoad();bdLoad();
 }
 setInterval(gDaily,60000);
-$('#calsrc').onclick=()=>{if(!gOn())return;$('#calsrc').textContent='Actualizando…';wk=monday(new Date());renderCal();gLoad()};
-$('#calsrc').title='Toca para actualizar ahora';
+$('#calsrc').onclick=()=>{if(!gOn())return;$('#calsrc').textContent='Actualitzant…';wk=monday(new Date());renderCal();gLoad()};
+$('#calsrc').title='Toca per actualitzar ara';
 
 /* ---------- app instalable: funciona sin conexión y se actualiza sola ---------- */
-const APP_V='1.2.1'; // igual que version.json
+const APP_V='1.3.0'; // igual que version.json
 const verNow=()=>fetch('version.json',{cache:'no-store'}).then(r=>r.json()).then(j=>String(j.v||'')).catch(()=>'');
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 // al abrir, al volver a la app y cada 30 minutos: si hay versión nueva publicada, recarga

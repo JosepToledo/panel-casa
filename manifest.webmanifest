@@ -1,8 +1,8 @@
 {
-  "name": "Panel de casa",
+  "name": "Tauler de casa",
   "short_name": "Casa",
-  "description": "Reloj, tiempo y calendario familiar para el iPad",
-  "lang": "es",
+  "description": "Rellotge, temps i calendari familiar per a l’iPad",
+  "lang": "ca",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

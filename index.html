@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="ca">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Casa">
 <meta name="theme-color" content="#0a0a0c">
-<title>Casa · Dashboard</title>
+<title>Casa · Tauler</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script>
@@ -17,7 +17,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(e.message||''))return; // aviso inofensivo del navegador, no es un error
   var d=document.getElementById('bootErr');
   if(!d){d=document.createElement('div');d.id='bootErr';d.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99;background:#3a0f14;color:#ffd7d7;border:1px solid #ff5d6c;border-radius:12px;padding:12px 14px;font:14px/1.4 -apple-system,sans-serif;white-space:pre-wrap';(document.body||document.documentElement).appendChild(d)}
-  d.textContent+=(d.textContent?'\n':'Error al arrancar (haz una captura y mándasela a Claude):\n')+e.message+(e.filename?' — '+e.filename.split('/').pop()+':'+e.lineno:'');
+  d.textContent+=(d.textContent?'\n':'Error en arrencar (fes una captura i envia-la a Claude):\n')+e.message+(e.filename?' — '+e.filename.split('/').pop()+':'+e.lineno:'');
 });
 /* tema claro u oscuro, antes de pintar nada */
 (function(){try{var t=(JSON.parse(localStorage.getItem('casa.cfg')||'{}')||{}).theme||'dark';if(t==='light'||(t==='auto'&&matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.classList.add('light')}catch(e){}})();
@@ -36,46 +36,46 @@ window.addEventListener('error',function(e){
   <section class="top">
     <div class="clockbox">
       <div class="clk">
-        <button id="clockbtn" aria-label="Abrir salvapantallas"><div id="time" class="num">--:--</div><div id="date"></div></button>
+        <button id="clockbtn" aria-label="Obre l'estalvi de pantalla"><div id="time" class="num">--:--</div><div id="date"></div></button>
         <div id="next"></div>
         <div id="tchipbox"></div>
       </div>
       <section class="panel moon" id="moon" aria-label="Fase lunar"></section>
     </div>
-    <section class="panel wx" aria-label="Tiempo">
-      <div class="now"><div class="nowl"><div id="nowicon"></div><div id="temp" class="num">--°</div><div id="nowdesc">Cargando el tiempo…</div></div><div class="nowtx" id="nowtx"></div></div>
+    <section class="panel wx" aria-label="El temps">
+      <div class="now"><div class="nowl"><div id="nowicon"></div><div id="temp" class="num">--°</div><div id="nowdesc">Carregant el temps…</div></div><div class="nowtx" id="nowtx"></div></div>
       <div class="hours" id="hours"></div>
       <div class="days" id="days"></div>
     </section>
   </section>
 
-  <section class="panel cal" aria-label="Calendario de dos semanas">
+  <section class="panel cal" aria-label="Calendari de dues setmanes">
     <div class="rail">
-      <h2 id="weektitle">Calendario</h2>
+      <h2 id="weektitle">Calendari</h2>
       <div class="src" id="calsrc"></div>
-      <div class="nav"><button class="btn" id="prevW" aria-label="Semana anterior">‹</button><button class="btn" id="nextW" aria-label="Semana siguiente">›</button></div>
+      <div class="nav"><button class="btn" id="prevW" aria-label="Setmana anterior">‹</button><button class="btn" id="nextW" aria-label="Setmana següent">›</button></div>
       <button class="btn" id="agendaW">Agenda</button>
-      <button class="btn" id="yearW">Año</button>
-      <button class="btn" id="bdW">Cumpleaños</button>
-      <button class="btn" id="todayW">Hoy</button>
-      <button class="btn pri" id="addEv">Nuevo</button>
+      <button class="btn" id="yearW">Any</button>
+      <button class="btn" id="bdW">Aniversaris</button>
+      <button class="btn" id="todayW">Avui</button>
+      <button class="btn pri" id="addEv">Nou</button>
     </div>
     <div class="grid" id="grid"></div>
   </section>
 
-  <nav class="quick" id="quick" aria-label="Accesos rápidos"></nav>
+  <nav class="quick" id="quick" aria-label="Accessos ràpids"></nav>
 </div>
 
 <div id="dimmer"></div>
-<div id="saver" role="button" aria-label="Salir del salvapantallas"><div id="sbox"><div id="stime" class="num"></div><div id="sdate"></div><div id="sinfo"></div></div></div>
+<div id="saver" role="button" aria-label="Surt de l'estalvi de pantalla"><div id="sbox"><div id="stime" class="num"></div><div id="sdate"></div><div id="sinfo"></div></div></div>
 <div id="toast"></div>
 <input type="file" id="icsFile" accept=".ics,text/calendar" hidden>
 
 <dialog id="dDay">
-  <h3 id="dayHead">Día</h3>
+  <h3 id="dayHead">Dia</h3>
   <div class="dfest" id="dayFest" hidden></div>
   <div class="dlist" id="dayList"></div>
-  <div class="acts"><button class="btn" id="dayClose">Cerrar</button><button class="btn pri" id="dayAdd">Añadir evento</button></div>
+  <div class="acts"><button class="btn" id="dayClose">Tanca</button><button class="btn pri" id="dayAdd">Afegeix un esdeveniment</button></div>
 </dialog>
 
 <dialog id="dInfo">
@@ -84,14 +84,14 @@ window.addEventListener('error',function(e){
   <div class="insub" id="inSub" hidden></div>
   <dl class="inf" id="inDl"></dl>
   <div class="inlinks" id="inLinks"></div>
-  <div class="acts"><button class="btn" id="inEdit">Editar</button><button class="btn pri" id="inClose">Cerrar</button></div>
+  <div class="acts"><button class="btn" id="inEdit">Edita</button><button class="btn pri" id="inClose">Tanca</button></div>
 </dialog>
 
 <dialog id="dYear" aria-labelledby="yT">
   <div class="yhead">
-    <div class="ynav"><button type="button" class="btn" id="yPrev" aria-label="Año anterior">‹</button><h3 id="yT">2027</h3><button type="button" class="btn" id="yNext" aria-label="Año siguiente">›</button></div>
+    <div class="ynav"><button type="button" class="btn" id="yPrev" aria-label="Any anterior">‹</button><h3 id="yT">2027</h3><button type="button" class="btn" id="yNext" aria-label="Any següent">›</button></div>
     <div class="ysrc" id="ySrc"></div>
-    <button type="button" class="btn pri" id="yClose">Cerrar</button>
+    <button type="button" class="btn pri" id="yClose">Tanca</button>
   </div>
   <div class="ygrid" id="yGrid"></div>
   <div class="yleg" id="yLeg"></div>
@@ -99,10 +99,10 @@ window.addEventListener('error',function(e){
 
 <dialog id="dBd" aria-labelledby="bT">
   <div class="yhead">
-    <div class="ynav"><button type="button" class="btn" id="bPrev" aria-label="Año anterior">‹</button><h3 id="bT">2027</h3><button type="button" class="btn" id="bNext" aria-label="Año siguiente">›</button></div>
-    <div class="bttl">🎂 Cumpleaños</div>
+    <div class="ynav"><button type="button" class="btn" id="bPrev" aria-label="Any anterior">‹</button><h3 id="bT">2027</h3><button type="button" class="btn" id="bNext" aria-label="Any següent">›</button></div>
+    <div class="bttl">🎂 Aniversaris</div>
     <div class="ysrc" id="bSrc"></div>
-    <button type="button" class="btn pri" id="bClose">Cerrar</button>
+    <button type="button" class="btn pri" id="bClose">Tanca</button>
   </div>
   <div class="bgrid" id="bGrid"></div>
   <div class="bfoot" id="bFoot"></div>
@@ -111,55 +111,55 @@ window.addEventListener('error',function(e){
 <dialog id="dAg" aria-labelledby="agT">
   <div class="aghead">
     <h3 id="agT">Agenda</h3>
-    <div class="agf" id="agF" role="group" aria-label="Filtro">
-      <button type="button" data-f="all" class="on">Todo</button><button type="button" data-f="bday">🎂 Cumpleaños</button><button type="button" data-f="marc">⚽ Marc</button><button type="button" data-f="eric">⚽ Eric</button><button type="button" data-f="fcb">🔵🔴 Barça</button><button type="button" data-f="show">🎭 Espectáculos</button><button type="button" data-f="trip">✈️ Viajes</button><button type="button" data-f="other">Otros</button>
+    <div class="agf" id="agF" role="group" aria-label="Filtre">
+      <button type="button" data-f="all" class="on">Tot</button><button type="button" data-f="bday">🎂 Aniversaris</button><button type="button" data-f="marc">⚽ Marc</button><button type="button" data-f="eric">⚽ Eric</button><button type="button" data-f="fcb">🔵🔴 Barça</button><button type="button" data-f="show">🎭 Espectacles</button><button type="button" data-f="trip">✈️ Viatges</button><button type="button" data-f="other">Altres</button>
     </div>
-    <div class="agbtns"><button type="button" class="btn" id="agCopy">Copiar como texto</button><button type="button" class="btn pri" id="agClose">Cerrar</button></div>
+    <div class="agbtns"><button type="button" class="btn" id="agCopy">Copia com a text</button><button type="button" class="btn pri" id="agClose">Tanca</button></div>
   </div>
   <div class="agbody" id="agBody"></div>
 </dialog>
 
 <dialog id="dEv"><form method="dialog" id="fEv">
-  <h3 id="evHead">Nuevo evento</h3>
-  <div class="f"><label for="evT">Título</label><input id="evT" required autocomplete="off" placeholder="Ej. Dentista de Pablo"></div>
-  <div class="f2"><div class="f"><label for="evD">Día</label><input id="evD" type="date" required></div>
-  <div class="f"><label for="evH">Hora (vacía = todo el día)</label><input id="evH" type="time"></div></div>
+  <h3 id="evHead">Nou esdeveniment</h3>
+  <div class="f"><label for="evT">Títol</label><input id="evT" required autocomplete="off" placeholder="P. ex. Dentista del Pablo"></div>
+  <div class="f2"><div class="f"><label for="evD">Dia</label><input id="evD" type="date" required></div>
+  <div class="f"><label for="evH">Hora (buida = tot el dia)</label><input id="evH" type="time"></div></div>
   <div class="f"><span class="lbl">Color</span><div class="colors" id="evC"></div></div>
   <div class="evnote" id="evNote" hidden></div>
-  <div class="acts"><button type="button" class="btn del" id="evDel">Borrar</button><button type="button" class="btn" id="evCancel">Cancelar</button><button class="btn pri" id="evSave">Guardar</button></div>
+  <div class="acts"><button type="button" class="btn del" id="evDel">Esborra</button><button type="button" class="btn" id="evCancel">Cancel·la</button><button class="btn pri" id="evSave">Desa</button></div>
 </form></dialog>
 
 <dialog id="dTimer">
-  <h3>Temporizador</h3>
+  <h3>Temporitzador</h3>
   <div id="tdisp" class="num">05:00</div>
   <div class="presets" id="presets"></div>
-  <div class="acts"><button class="btn" id="tReset">Reiniciar</button><button class="btn" id="tClose">Cerrar</button><button class="btn pri" id="tGo">Empezar</button></div>
+  <div class="acts"><button class="btn" id="tReset">Reinicia</button><button class="btn" id="tClose">Tanca</button><button class="btn pri" id="tGo">Comença</button></div>
 </dialog>
 
 <dialog id="dSet"><form method="dialog" id="fSet">
-  <h3>Ajustes</h3>
-  <div class="f"><label for="sTheme">Tema</label><select id="sTheme"><option value="dark">Oscuro</option><option value="light">Claro</option><option value="auto">Automático (como el dispositivo)</option></select></div>
-  <div class="f"><label for="sCity">Ciudad para el tiempo</label>
-    <div class="f2"><input id="sCity" autocomplete="off"><div style="display:flex;gap:8px"><button type="button" class="btn" id="sFind" style="flex:1">Buscar</button><button type="button" class="btn" id="sGeo" style="flex:1">Mi ubicación</button></div></div>
+  <h3>Configuració</h3>
+  <div class="f"><label for="sTheme">Tema</label><select id="sTheme"><option value="dark">Fosc</option><option value="light">Clar</option><option value="auto">Automàtic (com el dispositiu)</option></select></div>
+  <div class="f"><label for="sCity">Ciutat per al temps</label>
+    <div class="f2"><input id="sCity" autocomplete="off"><div style="display:flex;gap:8px"><button type="button" class="btn" id="sFind" style="flex:1">Cerca</button><button type="button" class="btn" id="sGeo" style="flex:1">La meva ubicació</button></div></div>
     <span class="lbl" id="sCityOk"></span></div>
   <div class="f2">
-    <div class="f"><label for="sIdle">Salvapantallas tras</label><select id="sIdle"><option value="0">Nunca</option><option value="1">1 min</option><option value="3">3 min</option><option value="5">5 min</option><option value="10">10 min</option><option value="20">20 min</option></select></div>
-    <div class="f"><label for="sNight">Modo noche (atenuado)</label><select id="sNight"><option value="">Desactivado</option><option value="22-7">22:00 – 7:00</option><option value="23-7">23:00 – 7:00</option><option value="0-6">0:00 – 6:00</option></select></div>
+    <div class="f"><label for="sIdle">Estalvi de pantalla després de</label><select id="sIdle"><option value="0">Mai</option><option value="1">1 min</option><option value="3">3 min</option><option value="5">5 min</option><option value="10">10 min</option><option value="20">20 min</option></select></div>
+    <div class="f"><label for="sNight">Mode nit (atenuat)</label><select id="sNight"><option value="">Desactivat</option><option value="22-7">22:00 – 7:00</option><option value="23-7">23:00 – 7:00</option><option value="0-6">0:00 – 6:00</option></select></div>
   </div>
   <hr>
-  <span class="lbl">Accesos rápidos (nombre y enlace)</span>
+  <span class="lbl">Accessos ràpids (nom i enllaç)</span>
   <div id="sLinks" style="margin-top:8px"></div>
-  <button type="button" class="btn" id="sAddLink">Añadir acceso</button>
+  <button type="button" class="btn" id="sAddLink">Afegeix un accés</button>
   <hr>
-  <span class="lbl">Calendario familiar de Google (Apps Script)</span>
-  <div class="f" style="margin-top:8px"><label for="sGUrl">URL de la aplicación web (acaba en /exec)</label><input id="sGUrl" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div>
-  <div class="f"><label for="sGKey">Clave</label><input id="sGKey" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="La CLAVE del script"></div>
-  <div class="acts" style="justify-content:flex-start;margin-top:0"><button type="button" class="btn" id="sGTest">Probar conexión</button><span class="lbl" id="sGOk" style="align-self:center"></span></div>
-  <p class="lbl" style="margin:8px 0 0">Si lo dejas vacío, los eventos se guardan solo en este iPad.</p>
+  <span class="lbl">Calendari familiar de Google (Apps Script)</span>
+  <div class="f" style="margin-top:8px"><label for="sGUrl">URL de l'aplicació web (acaba en /exec)</label><input id="sGUrl" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div>
+  <div class="f"><label for="sGKey">Clau</label><input id="sGKey" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="La CLAVE de l'script"></div>
+  <div class="acts" style="justify-content:flex-start;margin-top:0"><button type="button" class="btn" id="sGTest">Prova la connexió</button><span class="lbl" id="sGOk" style="align-self:center"></span></div>
+  <p class="lbl" style="margin:8px 0 0">Si ho deixes buit, els esdeveniments només es desen en aquest iPad.</p>
   <hr>
-  <span class="lbl">Eventos guardados solo en este iPad</span>
-  <div class="acts" style="justify-content:flex-start"><button type="button" class="btn" id="sIcs">Importar archivo .ics</button><button type="button" class="btn" id="sClear">Borrar todos los eventos</button></div>
-  <div class="acts"><button type="button" class="btn" id="sCancel">Cancelar</button><button class="btn pri">Guardar</button></div>
+  <span class="lbl">Esdeveniments desats només en aquest iPad</span>
+  <div class="acts" style="justify-content:flex-start"><button type="button" class="btn" id="sIcs">Importa un fitxer .ics</button><button type="button" class="btn" id="sClear">Esborra tots els esdeveniments</button></div>
+  <div class="acts"><button type="button" class="btn" id="sCancel">Cancel·la</button><button class="btn pri">Desa</button></div>
 </form></dialog>
 
 <script src="app.js"></script>
