@@ -147,13 +147,14 @@ async function bdLoad(){
   try{
     const u=cfg.gcal.url;
     const r=await fetch(u+(u.includes('?')?'&':'?')+'clave='+encodeURIComponent(cfg.gcal.key)+'&accion=cumples',{cache:'no-store'});
-    const j=await r.json();
-    if(!Array.isArray(j.cumples)){BD.err=j.error==='clave'?'Clave incorrecta':'viejo'}
+    const txt=await r.text();let j;
+    try{j=JSON.parse(txt)}catch(_){BD.err='El Apps Script dio un error (¿falta dar permiso a la hoja?)';throw 0}
+    if(!Array.isArray(j.cumples)){BD.err=j.error==='clave'?'Clave incorrecta':j.error?'Error al leer la hoja: '+String(j.detalle||j.error).slice(0,120):'viejo'}
     else{
       BD.list=j.cumples.map(p=>({n:String(p.n||'').slice(0,60),f:String(p.f||'').slice(0,60),d:/^\d{2}-\d{2}$/.test(p.d||'')?p.d:'',y:(p.y|0)>1880?p.y|0:0})).filter(p=>p.n);
       BD.at=Date.now();BD.err='';store('casa.cumples',BD.list);store('casa.cumplesAt',BD.at);
     }
-  }catch(e){BD.err='Sin conexión con Google'}
+  }catch(e){if(e!==0)BD.err='Sin conexión con Google'}
   BD.busy=false;
   refreshEv();if($('#dYear').open)yRender();if($('#dBd').open)bdRender();if($('#dAg').open)agRender(AG.busy);
 }
@@ -864,7 +865,7 @@ $('#calsrc').onclick=()=>{if(!gOn())return;$('#calsrc').textContent='Actualizand
 $('#calsrc').title='Toca para actualizar ahora';
 
 /* ---------- app instalable: funciona sin conexión y se actualiza sola ---------- */
-const APP_V='1.2.0'; // igual que version.json
+const APP_V='1.2.1'; // igual que version.json
 const verNow=()=>fetch('version.json',{cache:'no-store'}).then(r=>r.json()).then(j=>String(j.v||'')).catch(()=>'');
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 // al abrir, al volver a la app y cada 30 minutos: si hay versión nueva publicada, recarga
