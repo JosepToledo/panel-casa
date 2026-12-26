@@ -592,7 +592,7 @@ function renderQuick(){
   const safe=u=>/^[a-z][a-z0-9+.-]*:/i.test(u)&&!/^(javascript|data|vbscript):/i.test(u);
   $('#quick').innerHTML=
     '<button class="q'+(T.end||T.ring?' live':'')+'" data-a="timer">'+IC.timer+'<span>'+(T.end?fmt(T.end-Date.now()):'Temporitzador')+'</span></button>'+
-    '<button class="q" data-a="saver">'+IC.saver+'Estalvi de pantalla</button>'+
+    '<button class="q" data-a="saver">'+IC.saver+'Salvapantalles</button>'+
     cfg.links.filter(l=>l.n&&safe(l.u)).map(l=>'<a class="q" href="'+esc(l.u)+'" target="_blank" rel="noopener">'+(IC[l.i]&&l.i!=='full'&&l.i!=='set'?IC[l.i]:'<span class="mono">'+esc(l.n.trim().charAt(0).toUpperCase())+'</span>')+esc(l.n)+'</a>').join('')+
     '<button class="q ico" data-a="full" aria-label="Pantalla completa" title="Pantalla completa">'+IC.full+'</button>'+
     '<button class="q ico" data-a="set" aria-label="Configuració" title="Configuració">'+IC.set+'</button>';
@@ -866,7 +866,7 @@ $('#calsrc').onclick=()=>{if(!gOn())return;$('#calsrc').textContent='Actualitzan
 $('#calsrc').title='Toca per actualitzar ara';
 
 /* ---------- app instalable: funciona sin conexión y se actualiza sola ---------- */
-const APP_V='1.3.0'; // igual que version.json
+const APP_V='1.3.1'; // igual que version.json
 const verNow=()=>fetch('version.json',{cache:'no-store'}).then(r=>r.json()).then(j=>String(j.v||'')).catch(()=>'');
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 // al abrir, al volver a la app y cada 30 minutos: si hay versión nueva publicada, recarga
